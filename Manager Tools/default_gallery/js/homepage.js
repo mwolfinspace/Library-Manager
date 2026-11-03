@@ -342,9 +342,14 @@ function loadCardBackground(card, resolvedPath, coverToken = "") {
     applyCardBackground(card, normalizedPath, coverToken);
     return;
   }
+  const isJxlCover =
+    window.FormatSupport && window.FormatSupport.isJxlPath(normalizedPath);
   const img = new Image();
   img.decoding = "async";
   img.onload = async () => {
+    if (isJxlCover && window.FormatSupport) {
+      window.FormatSupport.markJxlSupported();
+    }
     if (typeof img.decode === "function") {
       try {
         await img.decode();
@@ -357,6 +362,23 @@ function loadCardBackground(card, resolvedPath, coverToken = "") {
   img.onerror = () => {
     if (card.isConnected && (!coverToken || card.dataset.coverToken === coverToken)) {
       card.classList.remove("thumb-loading");
+    }
+    if (isJxlCover && window.FormatSupport) {
+      // A valid JXL file that fails to decode means the browser is too old.
+      window.FormatSupport.validateAndReportJxl(normalizedPath, () => {
+        if (card.isConnected && (!coverToken || card.dataset.coverToken === coverToken)) {
+          card.classList.remove("thumb-loaded");
+          card.classList.add("format-unsupported");
+          if (!card.querySelector(".format-unsupported-badge")) {
+            const badge = document.createElement("span");
+            badge.className = "format-unsupported-badge";
+            badge.textContent = "JXL";
+            badge.title =
+              "JPEG XL image — your browser is too old to display it. Please update your browser to the newest version.";
+            card.appendChild(badge);
+          }
+        }
+      });
     }
   };
   img.src = normalizedPath;
@@ -2599,6 +2621,7 @@ function inferMimeTypeFromPath(path, fallbackType = "image") {
     jpeg: "image/jpeg",
     png: "image/png",
     gif: "image/gif",
+    jxl: "image/jxl",
     webp: "image/webp",
     bmp: "image/bmp",
     avif: "image/avif",

@@ -17,6 +17,12 @@
 - Sample lives under `database/sample/` because `story/` and `media-scr/` are gitignored user-data folders
 - Gallery template contains no real/user content; catalog stays empty except the single sample entry
 
+### JPEG XL (JXL) Support
+- `.jxl` images are accepted everywhere: catalog covers, card thumbnails, story pager images (mime `image/jxl`)
+- Browsers with native JXL (e.g. Safari 17+) render the files directly
+- Old browsers that dropped JXL show a dismissible "update your browser to the newest version" notice (homepage banner + in-viewer message on the image) instead of broken images — detection fetches the file and checks the JXL signatures (codestream `FF 0A` / container `ftyp JXL`), so missing files still get normal error handling
+- New shared `js/shared/format-support.js` used by both homepage and viewer
+
 ### Loader Robustness
 - Loading screen fade-out now has a 700ms fallback: a swallowed `transitionend` (background/hidden tab, reduced motion, interrupted transition) no longer strands the gallery behind the loader forever
 

@@ -16,7 +16,8 @@ from the Data Manager at any time.
 - **Markdown** with headings, lists, quotes and tables
 - 📐 Math via KaTeX: $e^{i\pi} + 1 = 0$
 - Footnotes[^1] and task lists
-- Images: PNG, JPG, **WebP, AVIF, GIF** and SVG
+- Images: PNG, JPG, **WebP, AVIF, JPEG XL (JXL)**, GIF and SVG — browsers
+  with native JXL render it directly; older browsers ask you to update
 
 [^1]: Like this one.
 

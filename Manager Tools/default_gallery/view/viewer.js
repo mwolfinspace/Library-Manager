@@ -147,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPhotoIndex = 0;
   let photos = [];
   let failedLoads = 0;
+  let jxlBlockedPhoto = false;
   let zoomLevel = 1;
   let translateX = 0;
   let translateY = 0;
@@ -394,6 +395,7 @@ document.addEventListener("DOMContentLoaded", () => {
       webp: "image/webp",
       bmp: "image/bmp",
       avif: "image/avif",
+      jxl: "image/jxl",
       heic: "image/heic",
       heif: "image/heif",
       mp4: "video/mp4",
@@ -1556,6 +1558,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     els.imageFallback.hidden = true;
+    jxlBlockedPhoto = false;
     if (mediaItem.type === "video") {
       setActiveMedia("video");
       els.photo.removeAttribute("src");
@@ -3333,6 +3336,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activeMediaType !== "image") {
       return;
     }
+    if (window.FormatSupport && window.FormatSupport.isJxlPath(els.photo.src)) {
+      window.FormatSupport.markJxlSupported();
+    }
     handleMediaLoadSuccess();
   };
 
@@ -3340,6 +3346,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activeMediaType !== "image") {
       return;
     }
+    if (
+      window.FormatSupport &&
+      window.FormatSupport.isJxlPath(els.photo.src) &&
+      window.FormatSupport.getJxlSupport() !== "supported"
+    ) {
+      // Valid JXL file + failed decode = browser is too old. Show the
+      // update message in place of the image instead of skipping ahead.
+      window.FormatSupport.validateAndReportJxl(els.photo.src, () => {
+        els.imageFallback.textContent =
+          "This image is JPEG XL (.jxl). Your browser is too old to display it — please update your browser to the newest version.";
+        els.imageFallback.hidden = false;
+        jxlBlockedPhoto = true;
+      });
+      return;
+    }
+    jxlBlockedPhoto = false;
     handleMediaLoadError();
   };
 
