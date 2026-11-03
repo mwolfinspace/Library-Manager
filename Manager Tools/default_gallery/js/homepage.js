@@ -1502,7 +1502,12 @@ async function submitProtectedUnlockModal() {
 
     const unlockToken = createProtectedUnlockTicket(story.id, verifiedPassword);
     closeProtectedUnlockModal();
-    window.location.href = buildViewerStoryUrl(story.id, unlockToken);
+    const unlockedViewerUrl = buildViewerStoryUrl(story.id, unlockToken);
+    if (window.ViewerOverlay && typeof window.ViewerOverlay.open === "function") {
+      window.ViewerOverlay.open(unlockedViewerUrl);
+    } else {
+      window.location.href = unlockedViewerUrl;
+    }
   } catch (error) {
     if (previouslyRemembered && previouslyRemembered === enteredPassword) {
       forgetSavedStoryPassword(story.id, { local: true, session: true });
@@ -2994,6 +2999,17 @@ function createStoryCard(story, index, favorites) {
     }
     lastPointerStoryId = story.id;
     lastFocusSource = "pointer";
+    // Open the viewer as an overlay layer so the gallery (grid, scroll,
+    // decoded thumbnails) survives the round trip. Modified clicks
+    // (ctrl/middle/new tab) keep the native anchor navigation.
+    if (
+      window.ViewerOverlay &&
+      typeof window.ViewerOverlay.canHandle === "function" &&
+      window.ViewerOverlay.canHandle(event)
+    ) {
+      event.preventDefault();
+      window.ViewerOverlay.open(card.href);
+    }
   });
   card.addEventListener("pointerenter", () => warmViewerMediaForStory(story), {
     passive: true,
@@ -3717,6 +3733,21 @@ async function applyHomepageState(catalog, options = {}) {
     onChunk: options.onRenderChunk,
     onComplete: options.onRenderComplete,
   });
+
+  // Deep link / reload while the viewer overlay was open (?viewer=1&story=..):
+  // re-open the viewer on top of the restored gallery.
+  if (
+    urlParams.get("viewer") === "1" &&
+    typeof urlParams.get("story") === "string" &&
+    window.ViewerOverlay &&
+    typeof window.ViewerOverlay.open === "function"
+  ) {
+    const deepLinkStoryId = urlParams.get("story");
+    const deepLinkUnlockToken = urlParams.get(PROTECTED_UNLOCK_TICKET_PARAM) || "";
+    window.ViewerOverlay.open(
+      buildViewerStoryUrl(deepLinkStoryId, deepLinkUnlockToken),
+    );
+  }
 }
 
 async function startWarmLoad() {

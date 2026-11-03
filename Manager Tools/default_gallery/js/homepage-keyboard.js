@@ -109,6 +109,16 @@ window.KeyboardNavigation = {
   },
 
   handleKeydown(event) {
+    // The viewer overlay handles its own keys inside its iframe; ignore
+    // gallery shortcuts while it is open.
+    if (
+      window.ViewerOverlay &&
+      typeof window.ViewerOverlay.isOpen === "function" &&
+      window.ViewerOverlay.isOpen()
+    ) {
+      return;
+    }
+
     // Let settings panel handle its own keyboard navigation when open
     if (settingsPanel && !settingsPanel.hidden) {
       if (event.key === 'Escape' && !KeybindManager.bindingTarget) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] - 2026-11-03
+
+### Gallery Performance — Viewer-in-Overlay (default_gallery template)
+- Story viewer now opens as a fullscreen overlay layer (same-origin iframe) inside the homepage instead of a page navigation: switching gallery↔viewer is a layer toggle (~10ms open, ~30-80ms close) instead of a full document reload (~700-1600ms)
+- Grid, scroll position, and decoded thumbnails survive every viewer round trip — zero thumbnail re-fetch or re-decode (verified at 5 and 200 stories)
+- History URL stays on the homepage path with `?viewer=1&story=...` params (pushing the viewer path would break relative media URLs); deep links and F5 reload re-open the viewer automatically
+- Browser Back closes the overlay; ctrl/middle-click on cards still opens real tabs; standalone `viewer.html` (direct URL, Manager Tools preview) keeps its old navigation behavior
+- Layered Escape: each ESC closes one popup level — viewer settings/help/confirm → viewer overlay → homepage popups
+- Focus restore: on close, keyboard focus returns to the card the user returned from (`KeyboardNavigation` cards mode + DOM focus), so WASD/arrow navigation works immediately; fixed iframe `about:blank` load stealing focus and swallowing all keyboard input
+- New `js/viewer-overlay.js` (overlay manager); hooks in `homepage.html`, `homepage.js`, `homepage-keyboard.js`, `view/viewer.js`, `css/homepage.css`
+- Benchmarked with real data at 5 and 200 stories: FCP 132ms, viewport thumbs ~1s, search re-render 8-16ms, scroll-through with 0 long tasks, ~9MB JS heap
+
 ## [1.0.1] - 2026-07-12
 
 ### UI Redesign

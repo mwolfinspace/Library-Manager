@@ -1351,6 +1351,56 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // When the viewer runs inside the homepage's overlay iframe, back/home
+  // actions ask the parent to drop the overlay instead of navigating the
+  // iframe to the homepage (which would nest the gallery inside itself).
+  function isEmbeddedInHomepageOverlay() {
+    try {
+      return window.parent !== window && !!window.parent.ViewerOverlay;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function requestCloseToHomepage() {
+    if (isEmbeddedInHomepageOverlay()) {
+      try {
+        // "*" because file:// origins serialize as "null"; the parent
+        // listener only trusts messages sourced from its own iframe.
+        window.parent.postMessage({ type: "xr:closeViewerOverlay" }, "*");
+        return;
+      } catch (error) {
+        // Fall through to plain navigation.
+      }
+    }
+    window.location.href = appendViewerSource(resolveBackBaseUrl());
+  }
+
+  function setupHomepageOverlayBridge() {
+    if (!isEmbeddedInHomepageOverlay()) {
+      return;
+    }
+    [els.backLink, els.homeLink].forEach((link) => {
+      if (!link) {
+        return;
+      }
+      link.addEventListener("click", (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+        requestCloseToHomepage();
+      });
+    });
+  }
+
   function getStorageKey(key, options = {}) {
     if (options.global && settings.rememberViewAll) {
       return `${key}:global`;
@@ -1819,7 +1869,20 @@ document.addEventListener("DOMContentLoaded", () => {
     saveScrollPosition();
     saveZoomState();
     localStorage.setItem(getStorageKey("currentPhotoIndex"), currentPhotoIndex);
-    window.location.href = buildStoryUrl(targetStoryId);
+    const nextStoryUrl = buildStoryUrl(targetStoryId);
+    if (isEmbeddedInHomepageOverlay()) {
+      // Keep the parent's history URL in sync so a reload re-opens this
+      // story, then swap this iframe's document as usual.
+      try {
+        window.parent.postMessage(
+          { type: "xr:viewerNavigated", url: nextStoryUrl },
+          "*",
+        );
+      } catch (error) {
+        // Navigation still works; only the parent URL goes stale.
+      }
+    }
+    window.location.href = nextStoryUrl;
   }
 
   function toggleBookmark() {
@@ -2594,7 +2657,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (keyMatches(profile.goToGallery, keyCombo, "goToGallery")) {
       event.preventDefault();
-      window.location.href = appendViewerSource(resolveBackBaseUrl());
+      requestCloseToHomepage();
       return;
     }
 
@@ -2827,6 +2890,26 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       applySettings();
       saveSettings();
+    }
+
+    // Escape is not bound to any viewer action above: when running inside
+    // the homepage's overlay iframe and every viewer popup is already
+    // closed, let Escape climb one layer up and close the viewer itself.
+    if (
+      key === "escape" &&
+      isEmbeddedInHomepageOverlay() &&
+      !(els.settingsPanel && !els.settingsPanel.hidden) &&
+      !(els.blackout && !els.blackout.hidden)
+    ) {
+      const helpOverlay = document.getElementById("help-overlay");
+      const confirmOverlay = document.getElementById("confirm-overlay");
+      const popupOpen =
+        (helpOverlay && !helpOverlay.hidden) ||
+        (confirmOverlay && !confirmOverlay.hidden);
+      if (!popupOpen) {
+        event.preventDefault();
+        requestCloseToHomepage();
+      }
     }
   }
 
@@ -3289,6 +3372,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     storyId = getStoryId();
     setupBackLink();
+    setupHomepageOverlayBridge();
     currentPhotoIndex = normalizePhotoIndex(
       parseInt(localStorage.getItem(getStorageKey("currentPhotoIndex")), 10),
       9999,
