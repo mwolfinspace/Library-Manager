@@ -12,6 +12,14 @@
 - New `js/viewer-overlay.js` (overlay manager); hooks in `homepage.html`, `homepage.js`, `homepage-keyboard.js`, `view/viewer.js`, `css/homepage.css`
 - Benchmarked with real data at 5 and 200 stories: FCP 132ms, viewport thumbs ~1s, search re-render 8-16ms, scroll-through with 0 long tasks, ~9MB JS heap
 
+### Default Gallery Sample Content
+- Template ships with a minimal demo: one sample story (`database/sample/sample-001.md`) and a generated SVG placeholder cover (`database/sample/sample-cover.svg`) so new galleries are never empty — both are safe to delete from the Data Manager
+- Sample lives under `database/sample/` because `story/` and `media-scr/` are gitignored user-data folders
+- Gallery template contains no real/user content; catalog stays empty except the single sample entry
+
+### Loader Robustness
+- Loading screen fade-out now has a 700ms fallback: a swallowed `transitionend` (background/hidden tab, reduced motion, interrupted transition) no longer strands the gallery behind the loader forever
+
 ## [1.0.1] - 2026-07-12
 
 ### UI Redesign

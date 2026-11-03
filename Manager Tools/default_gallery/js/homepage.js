@@ -3661,8 +3661,12 @@ async function startLoadingScreen() {
     // Fade out loader
     setTimeout(() => {
       if (loader.overlay) {
-        loader.overlay.style.opacity = "0";
-        loader.overlay.addEventListener("transitionend", () => {
+        let fadeFinished = false;
+        const finishFade = () => {
+          if (fadeFinished) {
+            return;
+          }
+          fadeFinished = true;
           if (loader.overlay) loader.overlay.hidden = true;
           // Remove no-scroll class to restore scrolling on homepage
           document.body.classList.remove("no-scroll");
@@ -3672,7 +3676,14 @@ async function startLoadingScreen() {
           warmInitialCardCovers();
           // Show startup screens (welcome) after loader fades out
           initStartupScreens();
+        };
+        loader.overlay.style.opacity = "0";
+        loader.overlay.addEventListener("transitionend", finishFade, {
+          once: true,
         });
+        // Fallback: transitionend can be swallowed (hidden/background tab,
+        // reduced motion, interrupted transition) — never strand the page.
+        window.setTimeout(finishFade, 700);
       }
     }, 250);
   } catch (error) {
