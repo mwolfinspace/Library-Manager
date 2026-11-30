@@ -38,7 +38,7 @@ Then open `http://localhost:8080/Data_Manager.html`.
 
 Deploy the contents of `Manager Tools/` as static files. Ensure `Data_Manager.html`, `js/`, `css/`, `icons/`, `default_gallery/`, `default_gallery.zip`, and `sw.js` are served from the same origin/path layout.
 
-The Gitea push hook publishes only the `Manager Tools/` subtree to `/mnt/data/www/manager`, preserving the live `nginx.conf` and proxy routes. Install this as `hooks/post-receive.d/deploy.sh` in both `xedryk/Library-Manager.git` and `xedryk/Library-Manager-Web.git`:
+The Gitea push hook publishes only the `Manager Tools/` subtree to `/mnt/data/www/manager`, preserving the live `nginx.conf` and proxy routes. Install this as `hooks/post-receive.d/deploy.sh` only in `xedryk/Library-Manager.git`. Do **not** install it in `xedryk/Library-Manager-Web.git`: that repo does not contain a `Manager Tools/` subtree, and the hook would empty the live web root before failing.
 
 ```bash
 #!/bin/bash
@@ -49,6 +49,9 @@ BRANCH="${MANAGER_DEPLOY_BRANCH:-main}"
 
 git config --global --add safe.directory "$REPO" 2>/dev/null || true
 mkdir -p "$WEB_ROOT"
+
+# Never wipe the live site unless this push actually contains the app subtree.
+git --git-dir="$REPO" cat-file -e "$BRANCH:Manager Tools" || exit 0
 
 # Replace app files but keep the live nginx.conf and proxy routes.
 find "$WEB_ROOT" -mindepth 1 -maxdepth 1 ! -name nginx.conf -exec rm -rf {} +
