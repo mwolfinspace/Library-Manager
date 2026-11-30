@@ -6,7 +6,6 @@
         const fontManagerBtn = document.getElementById('font-manager');
         const openHomepageBtn = document.getElementById('open-homepage');
         const openStoryBtn = document.getElementById('open-story');
-        const revealLibraryBtn = document.getElementById('reveal-library');
         const helpBtn = document.getElementById('help-btn');
         const helpModal = document.getElementById('help-modal');
         const helpClose = document.getElementById('help-close');
@@ -14,14 +13,15 @@
         const helpBody = document.getElementById('help-body');
         const libraryBuilderOverlay = document.getElementById('library-builder-overlay');
         const libraryBuilderForm = document.getElementById('library-builder-form');
-        const libraryBuilderPathInput = document.getElementById('library-builder-path');
-        const libraryBuilderPickPathBtn = document.getElementById('library-builder-pick-path');
         const libraryBuilderFolderInput = document.getElementById('library-builder-folder-name');
         const libraryBuilderNameInput = document.getElementById('library-builder-name');
         const libraryBuilderNote = document.getElementById('library-builder-note');
         const libraryBuilderCloseBtn = document.getElementById('library-builder-close');
         const libraryBuilderCancelBtn = document.getElementById('library-builder-cancel');
         const libraryBuilderSubmitBtn = document.getElementById('library-builder-submit');
+        const libraryBuilderProgress = document.getElementById('library-builder-progress');
+        const libraryBuilderProgressFill = document.getElementById('library-builder-progress-fill');
+        const libraryBuilderProgressText = document.getElementById('library-builder-progress-text');
         const fontManagerOverlay = document.getElementById('font-manager-overlay');
         const fontManagerClose = document.getElementById('font-manager-close');
         const fontManagerDrop = document.getElementById('font-manager-drop');
@@ -34,10 +34,6 @@
         const statusBarText = document.getElementById('status-bar-text');
         const appTitlebar = document.getElementById('app-titlebar');
         const appTitlebarText = document.getElementById('app-titlebar-text');
-        const windowMinimizeBtn = document.getElementById('window-minimize');
-        const windowMaximizeBtn = document.getElementById('window-maximize');
-        const windowMaximizeGlyph = document.getElementById('window-maximize-glyph');
-        const windowCloseBtn = document.getElementById('window-close');
         const storyForm = document.getElementById('story-form');
         const reportNumberInput = document.getElementById('report-number');
         const reportNumberDecBtn = document.getElementById('report-number-dec');
@@ -167,14 +163,101 @@
             customFont: '',
             customBindings: {},
         };
-        const HELP_TEXT = [
-            'Create, update, or remove reports.',
-            'This manager writes the catalog, moves images into the correct folder, and rebuilds the library database.',
-            'Leave Report Number empty to auto-assign the next available number.',
-            'Type a Story Password to encrypt story/media. Leave it empty to save plain files.',
-            'Saved protected-story passwords are kept in the library decrypt folder.',
-            'Use "Scan Files" to rebuild from disk, "Fix Missing Files" to repair links, and "Save Story" to update entries.'
-        ].join('\n');
+        const HELP_TEXT = `<div class="help-grid">
+<div class="help-section help-wide">
+  <h4>Quick Start</h4>
+  <ul>
+    <li>Click <b>Choose Folder</b> to open a library from your computer. The browser asks for permission &mdash; click <b>Allow</b>.</li>
+    <li>Or click <b>Build New Library</b> to create a fresh library from the bundled template.</li>
+    <li>All files stay on your PC. Nothing is uploaded anywhere.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Story Editor</h4>
+  <ul>
+    <li><b>Create Story</b> starts a new entry. Fill in the title, description, and tags.</li>
+    <li><b>Report Number</b> assigns the display order. Leave blank to auto-number.</li>
+    <li>Write your story in the <b>Markdown editor</b>. Use the toolbar for bold, italic, headings, quotes, code, lists, and links.</li>
+    <li><b>Tab</b> inserts 4 spaces. <b>Ctrl+Z</b> / <b>Ctrl+Y</b> undo and redo.</li>
+    <li><b>Save Story</b> writes everything to the library. A safety backup is created automatically.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Media &amp; Covers</h4>
+  <ul>
+    <li>Click <b>Add Images</b> to attach photos, GIFs, or videos to a story.</li>
+    <li>Drag and drop image cards to <b>reorder</b> them.</li>
+    <li>Use the <b>pin icon</b> on a card to set it as the story's cover.</li>
+    <li>Click <b>Set Cover Position</b> to adjust the focal point for each layout: Grid, List, Compact, Spotlight.</li>
+    <li>Upload a <b>Homepage Cover</b> separately for the library landing page.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Library Tools</h4>
+  <ul>
+    <li><b>Scan Files</b> rebuilds the catalog from disk, removes temp files, and updates fonts. Run it after manual file changes.</li>
+    <li><b>Fix Missing Files</b> repairs broken media links in story entries.</li>
+    <li><b>Open Homepage</b> launches the library landing page. <b>Shift+click</b> it to set a custom URL.</li>
+    <li><b>Open Story</b> previews the selected story in the viewer.</li>
+    <li><b>Eject Library</b> closes the current library.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Fonts</h4>
+  <ul>
+    <li>Open <b>Font Manager</b> from the toolbar to browse, add, or remove fonts.</li>
+    <li><b>Drag and drop</b> font files (.woff, .woff2, .ttf, .otf) or click <b>Browse</b>.</li>
+    <li><b>Hover</b> any font name to preview it with sample text.</li>
+    <li>Fonts are stored in the library's <code>fonts/</code> folder and indexed automatically.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Security</h4>
+  <ul>
+    <li>Set a <b>Story Password</b> to encrypt story text and media with AES-256.</li>
+    <li>Enter the password to unlock and edit protected stories.</li>
+    <li>Passwords are stored locally in the library's <code>decrypt/</code> vault.</li>
+    <li>Leave the password field empty for unencrypted (plain) files.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Story List</h4>
+  <ul>
+    <li><b>Click</b> a card to load it into the editor. <b>Double-click</b> to open the preview.</li>
+    <li>Use the <b>search bar</b> to filter by title, description, tags, or report number.</li>
+    <li>Check the <b>select toggle</b> on cards for batch remove or cleanup.</li>
+    <li>Use the <b>arrow buttons</b> or number input to reorder stories.</li>
+  </ul>
+</div>
+
+<div class="help-section">
+  <h4>Settings</h4>
+  <ul>
+    <li>Open <b>Settings</b> from the toolbar to customize the app.</li>
+    <li><b>Theme</b>: Switch between dark and light mode, or let it follow your system.</li>
+    <li><b>Accent Color</b>: Pick from 12 preset colors to personalize the UI.</li>
+    <li><b>UI Font</b>: Change the interface font (Segoe UI, Space Mono, etc.).</li>
+  </ul>
+</div>
+
+<div class="help-section help-wide">
+  <h4>Keyboard Shortcuts</h4>
+  <div class="help-kbd-grid">
+    <span class="help-kbd"><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>Undo</span>
+    <span class="help-kbd"><kbd>Ctrl</kbd>+<kbd>Y</kbd></span><span>Redo</span>
+    <span class="help-kbd"><kbd>Tab</kbd></span><span>Insert 4 spaces in editor</span>
+    <span class="help-kbd"><kbd>Esc</kbd></span><span>Close any open panel or overlay</span>
+    <span class="help-kbd"><kbd>Enter</kbd></span><span>Confirm dialog or reorder input</span>
+    <span class="help-kbd"><kbd>Shift</kbd>+Click Open Homepage</span><span>Set custom library URL</span>
+  </div>
+</div>
+</div>`;
         const COVER_PRESET_POINTS = {
             grid: { x: [14, 50, 86], y: [14, 50, 86] },
             list: { x: [10, 50, 90], y: [18, 50, 82] },
@@ -232,8 +315,14 @@
             pinned: [],
             bookmarks: {},
         };
-        const SUPPORTED_IMAGE_CONVERT_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tif', 'tiff', 'heic', 'heif', 'avif']);
-        const SUPPORTED_VIDEO_CONVERT_EXTENSIONS = new Set(['mp4', 'webm', 'ogg', 'mov', 'm4v', 'avi', 'mkv', 'ogv']);
+        const SUPPORTED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'jfif', 'png', 'apng', 'webp', 'avif', 'gif', 'bmp', 'svg', 'ico', 'jxl', 'heic', 'heif', 'tif', 'tiff'];
+        const SUPPORTED_VIDEO_EXTENSIONS = ['mp4', 'm4v', 'webm', 'mov', 'ogv', 'ogg', 'avi', 'mkv'];
+        const SUPPORTED_AUDIO_EXTENSIONS = ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus'];
+        const SUPPORTED_IMAGE_CONVERT_EXTENSIONS = new Set(SUPPORTED_IMAGE_EXTENSIONS);
+        const SUPPORTED_VIDEO_CONVERT_EXTENSIONS = new Set(SUPPORTED_VIDEO_EXTENSIONS);
+        const IMAGE_PICKER_EXTENSIONS = SUPPORTED_IMAGE_EXTENSIONS.map(ext => '.' + ext);
+        const VIDEO_PICKER_EXTENSIONS = SUPPORTED_VIDEO_EXTENSIONS.map(ext => '.' + ext);
+        const AUDIO_PICKER_EXTENSIONS = SUPPORTED_AUDIO_EXTENSIONS.map(ext => '.' + ext);
         const ENCRYPTION_PREFIX = 'XEDRYK_ENC_V1:';
         const ENCRYPTION_ALGO = 'AES-GCM';
         const ENCRYPTION_KEY_BITS = 256;
@@ -246,9 +335,17 @@
         const LEGACY_STORY_PASSWORD_VAULT_DIR = 'database';
         const LEGACY_STORY_PASSWORD_VAULT_FILES = ['save-password.json', 'story-password.json'];
         const STORY_PASSWORD_VAULT_VERSION = 1;
-        const electronDesktopApi = window.electronDataManager && typeof window.electronDataManager === 'object'
-            ? window.electronDataManager
-            : null;
+        const platform = window.xedrykPlatform || {
+            kind: 'web',
+            supportsFileSystemAccess: typeof window.showDirectoryPicker === 'function',
+            supportsWindowControls: false,
+            supportsRevealPath: false,
+            pickDirectory: options => window.showDirectoryPicker(options),
+            pickFiles: options => window.showOpenFilePicker(options),
+            getSystemFonts: () => [],
+            buildNewLibrary: () => Promise.reject(new Error('Platform adapter is not loaded.')),
+            downloadTemplateZip: () => Promise.reject(new Error('Platform adapter is not loaded.')),
+        };
 
         function formatFileSize(bytes) {
             if (!bytes || bytes <= 0) return '';
@@ -257,156 +354,8 @@
             return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
 
-        function isElectronDesktopApp() {
-            return !!electronDesktopApi;
-        }
-
-        async function notifyPreviewWindowsReload() {
-            if (isElectronDesktopApp() && electronDesktopApi.reloadCurrentPage) {
-                try {
-                    const rootPath = state.rootHandle && state.rootHandle.path ? state.rootHandle.path : '';
-                    if (rootPath) {
-                        await electronDesktopApi.reloadCurrentPage({ rootPath });
-                    }
-                } catch (error) {
-                    // ignore errors
-                }
-            }
-        }
-
-        function hasElectronWindowChrome() {
-            return isElectronDesktopApp()
-                && typeof electronDesktopApi.minimizeWindow === 'function'
-                && typeof electronDesktopApi.toggleMaximizeWindow === 'function'
-                && typeof electronDesktopApi.closeWindow === 'function'
-                && typeof electronDesktopApi.getWindowState === 'function';
-        }
-
-        function canBuildNewLibraryTemplate() {
-            return isElectronDesktopApp()
-                && typeof electronDesktopApi.buildNewLibrary === 'function';
-        }
-
-        function setElectronShellEnabled(enabled) {
-            document.body.classList.toggle('is-electron-shell', !!enabled);
-            document.body.dataset.windowMaximized = 'false';
-            document.body.classList.remove('window-unfocused');
-            if (appTitlebar) {
-                appTitlebar.hidden = !enabled;
-            }
-            if (enabled && isElectronDesktopApp() && electronDesktopApi.getLogoPath) {
-                const logoImg = document.getElementById('app-titlebar-logo');
-                if (logoImg) {
-                    electronDesktopApi.getLogoPath().then(logoUrl => {
-                        if (logoUrl && logoUrl.length > 0) {
-                            logoImg.src = logoUrl;
-                        }
-                    }).catch(() => {
-                        // Silently fail - logo is optional
-                    });
-                }
-            }
-        }
-
-        function updateElectronTitleBarText() {
-            if (!appTitlebarText) {
-                return;
-            }
-
-            const heading = document.querySelector('header h1');
-            const headingText = heading && heading.textContent ? heading.textContent.trim() : '';
-            appTitlebarText.textContent = headingText
-                ? `Xedryk Data Manager - ${headingText}`
-                : (document.title || 'Xedryk Data Manager');
-        }
-
-        function applyElectronWindowState(state = {}) {
-            const isMaximized = !!state.isMaximized;
-            const isFocused = state.isFocused !== false;
-            document.body.dataset.windowMaximized = isMaximized ? 'true' : 'false';
-            document.body.classList.toggle('window-unfocused', !isFocused);
-
-            if (windowMaximizeBtn) {
-                const label = isMaximized ? 'Restore Down' : 'Maximize';
-                windowMaximizeBtn.title = label;
-                windowMaximizeBtn.setAttribute('aria-label', label);
-                if (typeof getIcon === 'function') {
-                    windowMaximizeBtn.innerHTML = getIcon(isMaximized ? 'restore' : 'maximize', { width: 16, height: 16 });
-                }
-            }
-        }
-
-        async function runElectronWindowAction(action) {
-            if (!hasElectronWindowChrome()) {
-                return;
-            }
-
-            try {
-                let nextState = null;
-                if (action === 'minimize') {
-                    nextState = await electronDesktopApi.minimizeWindow();
-                } else if (action === 'toggle-maximize') {
-                    nextState = await electronDesktopApi.toggleMaximizeWindow();
-                } else if (action === 'close') {
-                    nextState = await electronDesktopApi.closeWindow();
-                }
-
-                if (nextState) {
-                    applyElectronWindowState(nextState);
-                }
-            } catch (error) {
-                // ignore desktop chrome action failures
-            }
-        }
-
-        async function initializeElectronWindowChrome() {
-            if (!hasElectronWindowChrome()) {
-                setElectronShellEnabled(false);
-                return;
-            }
-
-            setElectronShellEnabled(true);
-            updateElectronTitleBarText();
-
-            if (windowMinimizeBtn) {
-                windowMinimizeBtn.addEventListener('click', () => {
-                    void runElectronWindowAction('minimize');
-                });
-            }
-            if (windowMaximizeBtn) {
-                windowMaximizeBtn.addEventListener('click', () => {
-                    void runElectronWindowAction('toggle-maximize');
-                });
-            }
-            if (windowCloseBtn) {
-                windowCloseBtn.addEventListener('click', () => {
-                    void runElectronWindowAction('close');
-                });
-            }
-            if (typeof electronDesktopApi.onWindowStateChanged === 'function') {
-                electronDesktopApi.onWindowStateChanged(state => {
-                    applyElectronWindowState(state);
-                });
-            }
-
-            try {
-                const state = await electronDesktopApi.getWindowState();
-                applyElectronWindowState(state);
-            } catch (error) {
-                applyElectronWindowState();
-            }
-
-            if (typeof electronDesktopApi.startDragging === 'function') {
-                const dragArea = document.querySelector('.app-titlebar-drag');
-                if (dragArea) {
-                    dragArea.addEventListener('mousedown', (e) => {
-                        if (e.button !== 0) return;
-                        if (e.target.closest('button, input, label, a')) return;
-                        e.preventDefault();
-                        electronDesktopApi.startDragging().catch(() => {});
-                    });
-                }
-            }
+        async function notifyLibraryReload() {
+            // Web-native libraries are read directly from the selected folder.
         }
 
         function slugifyLibraryFolderName(value) {
@@ -437,169 +386,24 @@
             return segments.length > 0 ? segments[segments.length - 1] : fallback;
         }
 
-        function isElectronHandleDescriptor(value) {
-            return !!(value
-                && typeof value === 'object'
-                && typeof value.path === 'string'
-                && (value.kind === 'directory' || value.kind === 'file'));
-        }
-
-        function serializeHandleForStorage(handle) {
-            if (!isElectronDesktopApp() || !handle || typeof handle !== 'object') {
-                return handle;
-            }
-            if (!isElectronHandleDescriptor(handle)) {
-                return handle;
-            }
-            return {
-                kind: handle.kind,
-                name: handle.name || getDescriptorNameFromPath(handle.path, handle.kind),
-                path: handle.path,
-            };
-        }
-
-        function normalizeWritablePayload(data) {
-            if (typeof data === 'string') {
-                return data;
-            }
-            if (data instanceof Blob) {
-                return data.arrayBuffer().then(buffer => new Uint8Array(buffer));
-            }
-            if (data instanceof ArrayBuffer) {
-                return new Uint8Array(data);
-            }
-            if (ArrayBuffer.isView(data)) {
-                return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-            }
-            return '';
-        }
-
-        function createElectronWritable(filePath) {
-            let pendingData = '';
-            return {
-                async write(data) {
-                    pendingData = await normalizeWritablePayload(data);
-                },
-                async close() {
-                    await electronDesktopApi.writeFile(filePath, pendingData);
-                },
-            };
-        }
-
-        function hydrateElectronHandle(descriptor) {
-            if (!isElectronHandleDescriptor(descriptor)) {
-                return null;
-            }
-            if (descriptor.kind === 'file') {
-                const filePath = descriptor.path;
-                const fileName = descriptor.name || getDescriptorNameFromPath(filePath, 'file');
-                return {
-                    kind: 'file',
-                    name: fileName,
-                    path: filePath,
-                    async getFile() {
-                        const payload = await electronDesktopApi.readFile(filePath);
-                        const raw = payload && payload.data ? payload.data : [];
-                        const bytes = Array.isArray(raw) ? new Uint8Array(raw) : raw;
-                        return new File([bytes], payload && payload.name ? payload.name : fileName, {
-                            type: payload && typeof payload.type === 'string' ? payload.type : '',
-                            lastModified: payload && payload.lastModified ? payload.lastModified : Date.now(),
-                        });
-                    },
-                    async createWritable() {
-                        return createElectronWritable(filePath);
-                    },
-                    async queryPermission() {
-                        return (await electronDesktopApi.pathExists(filePath)) ? 'granted' : 'denied';
-                    },
-                    async requestPermission() {
-                        return (await electronDesktopApi.pathExists(filePath)) ? 'granted' : 'denied';
-                    },
-                };
-            }
-
-            const dirPath = descriptor.path;
-            const dirName = descriptor.name || getDescriptorNameFromPath(dirPath, 'directory');
-            return {
-                kind: 'directory',
-                name: dirName,
-                path: dirPath,
-                async getDirectoryHandle(name, options = {}) {
-                    const child = await electronDesktopApi.getDirectoryHandle(dirPath, name, !!options.create);
-                    return hydrateElectronHandle(child);
-                },
-                async getFileHandle(name, options = {}) {
-                    const child = await electronDesktopApi.getFileHandle(dirPath, name, !!options.create);
-                    return hydrateElectronHandle(child);
-                },
-                async removeEntry(name, options = {}) {
-                    await electronDesktopApi.removeEntry(dirPath, name, !!options.recursive);
-                },
-                async queryPermission() {
-                    return (await electronDesktopApi.pathExists(dirPath)) ? 'granted' : 'denied';
-                },
-                async requestPermission() {
-                    return (await electronDesktopApi.pathExists(dirPath)) ? 'granted' : 'denied';
-                },
-                async *entries() {
-                    const children = await electronDesktopApi.listDirectory(dirPath);
-                    for (const child of children) {
-                        const hydrated = hydrateElectronHandle(child);
-                        if (hydrated) {
-                            yield [child.name, hydrated];
-                        }
-                    }
-                },
-            };
-        }
-
         function hydrateStoredHandle(handle) {
-            if (!isElectronDesktopApp()) {
-                return handle;
+            if (!handle) return null;
+            const isHandle = typeof handle.getFileHandle === 'function' || typeof handle.getDirectoryHandle === 'function';
+            return isHandle ? handle : null;
+        }
+
+        async function pickDirectoryHandle(options = {}) {
+            if (!platform.supportsFileSystemAccess) {
+                throw createNamedError('NotSupportedError', 'File System Access API is not supported in this browser.');
             }
-            return isElectronHandleDescriptor(handle) ? hydrateElectronHandle(handle) : null;
+            return platform.pickDirectory(options);
         }
 
-        function toElectronPickerOptions(options = {}) {
-            const startIn = options && options.startIn && typeof options.startIn === 'object'
-                ? options.startIn
-                : null;
-            return {
-                id: options && options.id ? String(options.id) : '',
-                multiple: !!(options && options.multiple),
-                types: Array.isArray(options && options.types) ? options.types : [],
-                startInPath: startIn && typeof startIn.path === 'string' ? startIn.path : '',
-            };
-        }
-
-        async function electronShowDirectoryPicker(options = {}) {
-            const descriptor = await electronDesktopApi.showDirectoryPicker(toElectronPickerOptions(options));
-            if (!descriptor) {
-                throw createNamedError('AbortError', 'Directory selection cancelled.');
+        async function pickFileHandles(options = {}) {
+            if (!platform.supportsFileSystemAccess) {
+                throw createNamedError('NotSupportedError', 'File System Access API is not supported in this browser.');
             }
-            return hydrateElectronHandle(descriptor);
-        }
-
-        async function electronShowOpenFilePicker(options = {}) {
-            const descriptors = await electronDesktopApi.showOpenFilePicker(toElectronPickerOptions(options));
-            if (!Array.isArray(descriptors) || descriptors.length === 0) {
-                throw createNamedError('AbortError', 'File selection cancelled.');
-            }
-            return descriptors
-                .map(descriptor => hydrateElectronHandle(descriptor))
-                .filter(Boolean);
-        }
-
-        async function resolveElectronDecryptRootHandle() {
-            if (!isElectronDesktopApp() || !state.rootHandle) {
-                return null;
-            }
-            return state.rootHandle;
-        }
-
-        if (isElectronDesktopApp()) {
-            window.showDirectoryPicker = electronShowDirectoryPicker;
-            window.showOpenFilePicker = electronShowOpenFilePicker;
+            return platform.pickFiles(options);
         }
 
         function toFiniteNumber(value, fallback) {
@@ -712,18 +516,6 @@
         }
 
         async function ensureDecryptRootHandle({ interactive = false } = {}) {
-            if (isElectronDesktopApp()) {
-                const desktopHandle = await resolveElectronDecryptRootHandle();
-                if (desktopHandle) {
-                    decryptRootHandle = desktopHandle;
-                    await saveDecryptRootHandle(decryptRootHandle);
-                    return decryptRootHandle;
-                }
-                if (!interactive) {
-                    return null;
-                }
-            }
-
             if (decryptRootHandle) {
                 const hasPermission = await ensureHandleReadWritePermission(decryptRootHandle, { interactive });
                 if (hasPermission) {
@@ -1067,30 +859,19 @@
 
         function inferMimeTypeFromExtension(extension = '') {
             const ext = String(extension || '').toLowerCase().replace(/^\./, '');
-            if (!ext) {
-                return 'application/octet-stream';
-            }
+            if (!ext) return 'application/octet-stream';
             const map = {
-                jpg: 'image/jpeg',
-                jpeg: 'image/jpeg',
-                png: 'image/png',
-                gif: 'image/gif',
-                webp: 'image/webp',
-                bmp: 'image/bmp',
-                svg: 'image/svg+xml',
-                avif: 'image/avif',
-                heic: 'image/heic',
-                heif: 'image/heif',
-                mp4: 'video/mp4',
-                webm: 'video/webm',
-                ogg: 'video/ogg',
-                ogv: 'video/ogg',
-                mov: 'video/quicktime',
-                m4v: 'video/x-m4v',
-                avi: 'video/x-msvideo',
-                mkv: 'video/x-matroska',
-                md: 'text/markdown',
-                txt: 'text/plain',
+                jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg',
+                png: 'image/png', apng: 'image/apng', gif: 'image/gif',
+                webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml',
+                ico: 'image/x-icon', avif: 'image/avif', jxl: 'image/jxl',
+                heic: 'image/heic', heif: 'image/heif',
+                mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm',
+                mov: 'video/quicktime', ogv: 'video/ogg', ogg: 'audio/ogg',
+                avi: 'video/x-msvideo', mkv: 'video/x-matroska',
+                mp3: 'audio/mpeg', wav: 'audio/wav', oga: 'audio/ogg',
+                m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', opus: 'audio/opus',
+                md: 'text/markdown', txt: 'text/plain',
             };
             return map[ext] || 'application/octet-stream';
         }
@@ -1436,7 +1217,7 @@
             const merged = composeSettingsFile(existing, homepageSettings, viewerSettings);
             await writeFile(databaseDir, 'settings.json', JSON.stringify(merged, null, 2));
             syncSettingsToLocalStorage(merged);
-            await notifyPreviewWindowsReload();
+            await notifyLibraryReload();
 
             if (state.stories.length === 0) {
                 await loadLibrary();
@@ -1455,7 +1236,6 @@
         let storyDragId = null;
         let storyDropIndex = null;
         let storyDropPlaceholderEl = null;
-        let libraryBuilderTargetHandle = null;
         let libraryBuilderFolderNameTouched = false;
         let coverSelection = null;
         let externalCoverMedia = null;
@@ -1798,7 +1578,7 @@
             if (!helpModal || !helpBody) {
                 return;
             }
-            helpBody.textContent = HELP_TEXT;
+            helpBody.innerHTML = HELP_TEXT;
             helpModal.classList.add('is-open');
             helpModal.setAttribute('aria-hidden', 'false');
         }
@@ -1823,15 +1603,6 @@
             renderStoryList();
         }
 
-        function setLibraryBuilderTargetHandle(handle) {
-            libraryBuilderTargetHandle = handle || null;
-            if (libraryBuilderPathInput) {
-                libraryBuilderPathInput.value = handle && handle.path
-                    ? handle.path
-                    : (handle && handle.name ? handle.name : '');
-            }
-        }
-
         function resetLibraryBuilderForm() {
             libraryBuilderFolderNameTouched = false;
             const suggestedName = state.rootHandle && state.rootHandle.name
@@ -1843,19 +1614,13 @@
             if (libraryBuilderFolderInput) {
                 libraryBuilderFolderInput.value = slugifyLibraryFolderName(suggestedName) || 'New_Library';
             }
-            setLibraryBuilderTargetHandle(state.rootHandle || null);
             if (libraryBuilderNote) {
-                libraryBuilderNote.textContent = 'The new library opens automatically after it is created.';
+                libraryBuilderNote.textContent = 'Creates a clean template in the chosen folder. Use Download ZIP for an offline copy.';
             }
         }
 
         function openLibraryBuilder() {
             if (!libraryBuilderOverlay) {
-                return;
-            }
-            if (!canBuildNewLibraryTemplate()) {
-                setStatus('Build New Library is available in the Electron desktop app.');
-                showToast('Build New Library is available in the Electron desktop app.', 'warning');
                 return;
             }
             resetLibraryBuilderForm();
@@ -1878,24 +1643,11 @@
             if (libraryBuilderSubmitBtn) {
                 libraryBuilderSubmitBtn.disabled = false;
             }
-        }
-
-        async function chooseLibraryBuilderLocation() {
-            if (!canBuildNewLibraryTemplate()) {
-                return;
+            if (libraryBuilderProgress) {
+                libraryBuilderProgress.hidden = true;
             }
-            try {
-                const recentHandle = state.rootHandle || await loadRecentHandle();
-                const pickerOptions = recentHandle ? { startIn: recentHandle } : {};
-                const handle = await window.showDirectoryPicker(pickerOptions);
-                setLibraryBuilderTargetHandle(handle);
-                if (libraryBuilderNote) {
-                    libraryBuilderNote.textContent = `New library will be created inside "${handle.name}".`;
-                }
-            } catch (error) {
-                if (libraryBuilderNote) {
-                    libraryBuilderNote.textContent = 'Folder selection cancelled.';
-                }
+            if (libraryBuilderProgressFill) {
+                libraryBuilderProgressFill.style.width = '0%';
             }
         }
 
@@ -1903,25 +1655,10 @@
             if (event) {
                 event.preventDefault();
             }
-            if (!canBuildNewLibraryTemplate()) {
-                return;
-            }
-
-            const parentHandle = libraryBuilderTargetHandle;
             const libraryName = libraryBuilderNameInput ? String(libraryBuilderNameInput.value || '').trim() : '';
             const folderName = libraryBuilderFolderInput
                 ? slugifyLibraryFolderName(libraryBuilderFolderInput.value || '')
                 : '';
-
-            if (!parentHandle || !parentHandle.path) {
-                if (libraryBuilderNote) {
-                    libraryBuilderNote.textContent = 'Choose a destination folder first.';
-                }
-                if (libraryBuilderPickPathBtn) {
-                    libraryBuilderPickPathBtn.focus();
-                }
-                return;
-            }
 
             if (!libraryName) {
                 if (libraryBuilderNote) {
@@ -1950,42 +1687,103 @@
                 libraryBuilderSubmitBtn.disabled = true;
             }
             if (libraryBuilderNote) {
+                libraryBuilderNote.textContent = `Choose a destination folder for "${folderName}"...`;
+            }
+
+            let parentHandle;
+            try {
+                parentHandle = await pickDirectoryHandle();
+            } catch (e) {
+                if (libraryBuilderSubmitBtn) {
+                    libraryBuilderSubmitBtn.disabled = false;
+                }
+                if (libraryBuilderNote) {
+                    libraryBuilderNote.textContent = 'Folder selection cancelled.';
+                }
+                return;
+            }
+
+            if (libraryBuilderNote) {
                 libraryBuilderNote.textContent = `Building "${libraryName}"...`;
+            }
+            if (libraryBuilderProgress) {
+                libraryBuilderProgress.hidden = false;
+            }
+            if (libraryBuilderProgressFill) {
+                libraryBuilderProgressFill.style.width = '0%';
+            }
+            if (libraryBuilderProgressText) {
+                libraryBuilderProgressText.textContent = 'Copying files... 0%';
             }
 
             try {
-                const result = await electronDesktopApi.buildNewLibrary({
-                    parentPath: parentHandle.path,
+                const result = await platform.buildNewLibrary({
+                    parentHandle: parentHandle,
                     folderName,
                     libraryName,
+                    onProgress(current, total, fileName) {
+                        const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+                        if (libraryBuilderProgressFill) {
+                            libraryBuilderProgressFill.style.width = pct + '%';
+                        }
+                        if (libraryBuilderProgressText) {
+                            const shortName = fileName.length > 30 ? '...' + fileName.slice(-27) : fileName;
+                            libraryBuilderProgressText.textContent = `Copying files... ${pct}% (${current}/${total})`;
+                        }
+                        if (libraryBuilderNote) {
+                            const shortName = fileName.length > 40 ? '...' + fileName.slice(-37) : fileName;
+                            libraryBuilderNote.textContent = shortName;
+                        }
+                    },
                 });
-                const nextHandle = result && result.handle ? hydrateElectronHandle(result.handle) : null;
+
+                const nextHandle = result && result.fsHandle && typeof result.fsHandle.getFileHandle === 'function'
+                    ? result.fsHandle
+                    : null;
                 if (!nextHandle) {
                     throw new Error('The new library was created, but the app could not open it.');
                 }
 
                 state.rootHandle = nextHandle;
 
-                const libraryPath = `${parentHandle.path}\\${folderName}`;
-                state.currentLibraryUrl = normalizeLibraryBaseUrl(`file:///${libraryPath.replace(/\\/g, '/')}/`);
-                localStorage.setItem(RECENT_LIBRARY_URL_KEY, state.currentLibraryUrl);
-                if (window.electronDataManager && window.electronDataManager.saveLibraryPath) {
-                    await window.electronDataManager.saveLibraryPath(libraryPath);
+                const parentPathStr = parentHandle.name || '';
+                const libraryPath = parentPathStr + '/' + folderName;
+                state.currentLibraryUrl = normalizeLibraryBaseUrl(libraryPath + '/');
+
+                if (libraryBuilderProgressFill) {
+                    libraryBuilderProgressFill.style.width = '100%';
+                }
+                if (libraryBuilderProgressText) {
+                    libraryBuilderProgressText.textContent = 'Verifying files...';
                 }
 
-                await ensureDecryptRootHandle({ interactive: true });
-                clearLibraryPreviewCaches();
-                releaseAllMediaUrls();
-                await ensureStructure();
-                await saveRecentFolder(nextHandle);
-                await loadLibrary();
-
                 closeLibraryBuilder();
-                setStatus(`Built new library "${libraryName}".`);
                 showToast(`Built new library: ${libraryName}`, 'success');
+
+                const openNow = await themedConfirm(`"${libraryName}" has been created. Open it now?`, {
+                    title: 'Library Created',
+                    type: 'success',
+                    confirmText: 'Open Library',
+                    cancelText: 'Skip',
+                });
+
+                if (openNow) {
+                    await ensureDecryptRootHandle({ interactive: true });
+                    clearLibraryPreviewCaches();
+                    releaseAllMediaUrls();
+                    await ensureStructure();
+                    await saveRecentFolder(nextHandle);
+                    await loadLibrary();
+                    setStatus(`Opened library: ${libraryName}.`);
+                } else {
+                    setStatus(`Built new library "${libraryName}".`);
+                }
             } catch (error) {
                 if (libraryBuilderSubmitBtn) {
                     libraryBuilderSubmitBtn.disabled = false;
+                }
+                if (libraryBuilderProgress) {
+                    libraryBuilderProgress.hidden = true;
                 }
                 const message = error && error.message ? error.message : 'Unable to build the new library.';
                 if (libraryBuilderNote) {
@@ -2013,7 +1811,7 @@
         async function saveStoredHandle(key, handle) {
             try {
                 const db = await openHandleDb();
-                const storedValue = serializeHandleForStorage(handle);
+                const storedValue = handle;
                 await new Promise((resolve, reject) => {
                     const tx = db.transaction(RECENT_HANDLE_STORE, 'readwrite');
                     tx.objectStore(RECENT_HANDLE_STORE).put(storedValue, key);
@@ -2237,192 +2035,62 @@
         }
 
         function updateRecentInfo() {
-            const folder = localStorage.getItem(RECENT_FOLDER_KEY);
             if (openRecentBtn) {
-                openRecentBtn.disabled = !folder;
+                openRecentBtn.hidden = false;
+                openRecentBtn.disabled = false;
+                openRecentBtn.title = 'Open Recent Library';
             }
-            renderLibraryStatsBar();
         }
 
         async function tryUseRecentHandle(auto = false) {
-            const handle = await loadRecentHandle();
-            if (!handle) {
-                if (!auto) {
-                    setStatus('No recent folder saved yet.');
-                }
+            const recentHandle = await loadRecentHandle();
+            if (!recentHandle) {
+                if (!auto) showToast('No recent library found.', 'warning');
                 return;
             }
-            let permission = await handle.queryPermission({ mode: 'readwrite' });
-            if (permission !== 'granted') {
-                try {
-                    permission = await handle.requestPermission({ mode: 'readwrite' });
-                } catch (error) {
-                    permission = await handle.queryPermission({ mode: 'readwrite' });
-                }
-            }
-            if (permission !== 'granted') {
-                if (!auto) {
-                    setStatus('Permission denied for recent folder.');
-                } else if (localStorage.getItem(RECENT_FOLDER_KEY)) {
-                    setStatus('Reconnect recent library permission to restore the last workspace.');
-                }
+            const granted = await ensureHandleReadWritePermission(recentHandle, { interactive: !auto });
+            if (!granted) {
+                if (!auto) showToast('Permission to the recent library was not granted.', 'warning');
                 return;
             }
-
-            state.rootHandle = handle;
-            const savedLibraryUrl = localStorage.getItem(RECENT_LIBRARY_URL_KEY);
-            if (savedLibraryUrl) {
-                state.currentLibraryUrl = savedLibraryUrl;
-            } else if (isElectronDesktopApp() && window.electronDataManager.resolveLibraryPath) {
-                const savedPath = await window.electronDataManager.resolveLibraryPath(handle.name);
-                if (savedPath) {
-                    state.currentLibraryUrl = normalizeLibraryBaseUrl(`file:///${savedPath.replace(/\\/g, '/')}/`);
-                    localStorage.setItem(RECENT_LIBRARY_URL_KEY, state.currentLibraryUrl);
-                }
+            try {
+                state.rootHandle = recentHandle;
+                clearLibraryPreviewCaches();
+                releaseAllMediaUrls();
+                await ensureStructure();
+                await loadLibrary();
+                await updateFonts();
+                showToast('Recent library opened.', 'success');
+            } catch (error) {
+                if (!auto) showToast('Could not open the recent library.', 'error');
             }
-            if (!auto) {
-                await ensureDecryptRootHandle({ interactive: true });
-            }
-            clearLibraryPreviewCaches();
-            releaseAllMediaUrls();
-            await ensureStructure();
-            await loadLibrary();
-            await loadFontsIntoSelect();
-            const count = state.stories.length;
-            setStatus(`Loaded ${count} stories from ${state.rootHandle.name}.`);
-            showToast(`📂 Opened "${state.rootHandle.name}" with ${count} story(ies)`, 'success');
         }
 
         async function saveRecentFolder(handle) {
-            if (!handle) return;
-            localStorage.setItem(RECENT_FOLDER_KEY, handle.name || 'Library');
-            localStorage.setItem(RECENT_FOLDER_TIME_KEY, new Date().toISOString());
-            updateRecentInfo();
             await saveRecentHandle(handle);
-            saveCurrentWorkflowState();
         }
 
-        function saveRecentStory(entry) {
-            if (!entry) return;
-            const title = entry.title || (entry.reportNumber ? `The Report #${entry.reportNumber}` : entry.id);
-            localStorage.setItem(RECENT_STORY_KEY, entry.id);
-            localStorage.setItem(RECENT_STORY_TITLE_KEY, title);
-            updateRecentInfo();
-        }
+        function saveRecentStory(entry) { /* no-op: multi-user web app */ }
 
-        function getLibraryBaseUrlStorageKey() {
-            if (!state.rootHandle || !state.rootHandle.name) {
-                return '';
-            }
-            return String(state.rootHandle.name).trim().toLowerCase();
-        }
+        function getLibraryBaseUrlStorageKey() { return ''; }
 
-        function loadLibraryBaseUrlMap() {
-            try {
-                const raw = localStorage.getItem(LIBRARY_BASE_URL_MAP_KEY);
-                if (!raw) {
-                    return {};
-                }
-                const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                    return {};
-                }
-                return parsed;
-            } catch (error) {
-                return {};
-            }
-        }
+        function loadLibraryBaseUrlMap() { return {}; }
 
-        function saveLibraryBaseUrlMap(map) {
-            if (!map || typeof map !== 'object' || Array.isArray(map)) {
-                return;
-            }
-            localStorage.setItem(LIBRARY_BASE_URL_MAP_KEY, JSON.stringify(map));
-        }
+        function saveLibraryBaseUrlMap(map) { /* no-op: multi-user web app */ }
 
-        function getStoredLibraryBaseUrl() {
-            const key = getLibraryBaseUrlStorageKey();
-            if (!key) {
-                return '';
-            }
-            const map = loadLibraryBaseUrlMap();
-            const value = map[key];
-            return typeof value === 'string' ? value : '';
-        }
+        function getStoredLibraryBaseUrl() { return ''; }
 
-        function loadWorkflowState() {
-            try {
-                const raw = localStorage.getItem(WORKFLOW_STATE_KEY);
-                if (!raw) {
-                    return {};
-                }
-                const parsed = JSON.parse(raw);
-                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-            } catch (error) {
-                return {};
-            }
-        }
+        function loadWorkflowState() { return {}; }
 
-        function saveWorkflowStateMap(map) {
-            if (!map || typeof map !== 'object' || Array.isArray(map)) {
-                return;
-            }
-            localStorage.setItem(WORKFLOW_STATE_KEY, JSON.stringify(map));
-        }
+        function saveWorkflowStateMap(map) { /* no-op: multi-user web app */ }
 
-        function saveCurrentWorkflowState() {
-            const key = getLibraryBaseUrlStorageKey();
-            if (!key || !state.rootHandle) {
-                return;
-            }
-            const selectedStoryId = state.selectedId && state.stories.some(story => story.id === state.selectedId)
-                ? state.selectedId
-                : '';
-            const workflowState = loadWorkflowState();
-            workflowState[key] = {
-                version: WORKFLOW_STATE_VERSION,
-                libraryName: state.rootHandle.name || 'Library',
-                selectedStoryId,
-                updatedAt: new Date().toISOString(),
-            };
-            saveWorkflowStateMap(workflowState);
-        }
+        function saveCurrentWorkflowState() { /* no-op: multi-user web app */ }
 
-        function getCurrentWorkflowState() {
-            const key = getLibraryBaseUrlStorageKey();
-            if (!key) {
-                return null;
-            }
-            const workflowState = loadWorkflowState();
-            const entry = workflowState[key];
-            return entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : null;
-        }
+        function getCurrentWorkflowState() { return null; }
 
-        async function restoreCurrentWorkflowState() {
-            const workflow = getCurrentWorkflowState();
-            if (!workflow || !workflow.selectedStoryId) {
-                return;
-            }
-            if (state.selectedId === workflow.selectedStoryId) {
-                return;
-            }
-            const targetStory = state.stories.find(story => story.id === workflow.selectedStoryId);
-            if (!targetStory) {
-                saveCurrentWorkflowState();
-                return;
-            }
-            await editStory(targetStory.id);
-        }
+        async function restoreCurrentWorkflowState() { /* no-op: multi-user web app */ }
 
-        function saveStoredLibraryBaseUrl(baseUrl) {
-            const key = getLibraryBaseUrlStorageKey();
-            if (!key) {
-                return;
-            }
-            const map = loadLibraryBaseUrlMap();
-            map[key] = baseUrl;
-            saveLibraryBaseUrlMap(map);
-        }
+        function saveStoredLibraryBaseUrl(baseUrl) { /* no-op: multi-user web app */ }
 
         function normalizeLibraryBaseUrl(rawValue) {
             const raw = String(rawValue || '').trim();
@@ -2577,13 +2245,29 @@
         function detectCoverMediaType(name = '', mime = '') {
             const ext = getFileExtension(name);
             const lowerMime = String(mime || '').toLowerCase();
-            if (lowerMime.startsWith('video/') || /^(mp4|webm|ogg|mov|m4v|avi)$/.test(ext)) {
+            if (lowerMime.startsWith('video/') || SUPPORTED_VIDEO_EXTENSIONS.includes(ext)) {
                 return 'video';
+            }
+            if (lowerMime.startsWith('audio/') || SUPPORTED_AUDIO_EXTENSIONS.includes(ext)) {
+                return 'audio';
             }
             if (ext === 'gif' || lowerMime.includes('gif')) {
                 return 'gif';
             }
             return 'image';
+        }
+
+        function mediaPickerAcceptFor(mediaType) {
+            if (mediaType === 'video') return { 'video/*': VIDEO_PICKER_EXTENSIONS };
+            if (mediaType === 'audio') return { 'audio/*': AUDIO_PICKER_EXTENSIONS };
+            return { 'image/*': IMAGE_PICKER_EXTENSIONS };
+        }
+
+        function createMediaPlaceholderDataUri(label = 'MEDIA', kind = 'image') {
+            const safeLabel = String(label || kind || 'MEDIA').toUpperCase().slice(0, 6);
+            const color = kind === 'audio' ? '#8b5cf6' : '#3ef0c1';
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><rect width="480" height="270" fill="#0b1220"/><rect x="16" y="16" width="448" height="238" rx="18" fill="none" stroke="${color}" stroke-width="3"/><text x="240" y="145" text-anchor="middle" font-family="sans-serif" font-size="42" font-weight="700" fill="${color}">${safeLabel}</text></svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
 
         function createMediaItemFromFile(file) {
@@ -3080,12 +2764,14 @@
 
         function formatMediaTypeLabel(mediaType) {
             if (mediaType === 'video') return 'Video';
+            if (mediaType === 'audio') return 'Audio';
             if (mediaType === 'gif') return 'GIF';
             return 'Image';
         }
 
         function formatMediaTypeBadge(mediaType) {
             if (mediaType === 'video') return '🎬 VIDEO';
+            if (mediaType === 'audio') return '♪ AUDIO';
             if (mediaType === 'gif') return 'GIF';
             return '';
         }
@@ -3251,6 +2937,10 @@
                 mediaPreviewVideo.src = src;
                 mediaPreviewVideo.hidden = false;
                 mediaPreviewVideo.play().catch(() => {});
+            } else if (mediaType === 'audio') {
+                mediaPreviewAudio.src = src;
+                mediaPreviewAudio.hidden = false;
+                mediaPreviewAudio.play().catch(() => {});
             } else {
                 mediaPreviewImage.src = src;
                 mediaPreviewImage.hidden = false;
@@ -3305,10 +2995,20 @@
                     video.autoplay = true;
                     video.addEventListener('click', () => openMediaPreview({ kind: 'external' }));
                     thumb.appendChild(video);
+                } else if (externalCoverMedia.mediaType === 'audio') {
+                    const audio = document.createElement('audio');
+                    audio.className = 'image-card-audio';
+                    audio.controls = true;
+                    if (previewUrl) audio.src = previewUrl;
+                    thumb.appendChild(audio);
                 } else {
                     const img = document.createElement('img');
                     if (previewUrl) {
                         img.src = previewUrl;
+                        img.onerror = () => {
+                            img.onerror = null;
+                            img.src = createMediaPlaceholderDataUri(externalCoverMedia.name || 'IMAGE', 'image');
+                        };
                     }
                     img.alt = externalCoverMedia.name || 'Cover media';
                     img.addEventListener('click', () => openMediaPreview({ kind: 'external' }));
@@ -3431,10 +3131,20 @@
                     video.autoplay = true;
                     video.addEventListener('click', () => openMediaPreview(item));
                     thumb.appendChild(video);
+                } else if (item.mediaType === 'audio') {
+                    const audio = document.createElement('audio');
+                    audio.className = 'image-card-audio';
+                    audio.controls = true;
+                    if (mediaSrc) audio.src = mediaSrc;
+                    thumb.appendChild(audio);
                 } else {
                     const img = document.createElement('img');
                     if (mediaSrc) {
                         img.src = mediaSrc;
+                        img.onerror = () => {
+                            img.onerror = null;
+                            img.src = createMediaPlaceholderDataUri(item.name || 'IMAGE', 'image');
+                        };
                     }
                     img.alt = item.name || `Media ${index + 1}`;
                     img.addEventListener('click', () => openMediaPreview(item));
@@ -3591,7 +3301,7 @@
             let skipped = 0;
             list.forEach(file => {
                 const type = detectCoverMediaType(file.name, file.type);
-                if (type !== 'image' && type !== 'gif' && type !== 'video') {
+                if (type !== 'image' && type !== 'gif' && type !== 'video' && type !== 'audio') {
                     skipped += 1;
                     return;
                 }
@@ -3935,7 +3645,14 @@
         }
 
         function supportsFileSystemAccess() {
-            return 'showDirectoryPicker' in window || isElectronDesktopApp();
+            return !!platform.supportsFileSystemAccess;
+        }
+
+        function isStaleHandleError(error) {
+            if (!error) return false;
+            if (error.name === 'InvalidStateError') return true;
+            const msg = String(error.message || error).toLowerCase();
+            return msg.includes('invalidstate') || msg.includes('stale') || msg.includes('state cached');
         }
 
         function normalizeCatalog(data) {
@@ -4083,29 +3800,6 @@
             }
 
             try {
-                let libraryPath = null;
-
-                if (isElectronDesktopApp() && window.electronDataManager.pickLibraryFolder) {
-                    const result = await window.electronDataManager.pickLibraryFolder();
-                    if (result.canceled) {
-                        setStatus('Folder selection cancelled.');
-                        return;
-                    }
-                    if (result.success && result.path) {
-                        libraryPath = result.path;
-                        if (result.handle) {
-                            state.rootHandle = hydrateElectronHandle(result.handle);
-                        } else {
-                            state.rootHandle = hydrateElectronHandle({
-                                kind: 'directory',
-                                path: result.path,
-                                name: getDescriptorNameFromPath(result.path, 'directory'),
-                            });
-                        }
-                        await window.electronDataManager.saveLibraryPath(libraryPath);
-                    }
-                }
-
                 if (!state.rootHandle) {
                     const recentHandle = await loadRecentHandle();
                     const pickerOptions = recentHandle
@@ -4125,11 +3819,6 @@
                 clearLibraryPreviewCaches();
                 releaseAllMediaUrls();
                 await ensureStructure();
-
-                if (libraryPath) {
-                    state.currentLibraryUrl = normalizeLibraryBaseUrl(`file:///${libraryPath.replace(/\\/g, '/')}/`);
-                    localStorage.setItem(RECENT_LIBRARY_URL_KEY, state.currentLibraryUrl);
-                }
 
                 await saveRecentFolder(state.rootHandle);
                 await loadLibrary();
@@ -4156,11 +3845,6 @@
 
         async function readJsonFile(dirHandle, fileName) {
             try {
-                if (isElectronDesktopApp() && dirHandle && dirHandle.path && electronDesktopApi && typeof electronDesktopApi.readJsonFile === 'function') {
-                    const sep = dirHandle.path.includes('/') ? '/' : '\\';
-                    const fullPath = dirHandle.path + sep + fileName;
-                    return await electronDesktopApi.readJsonFile(fullPath);
-                }
                 const fileHandle = await dirHandle.getFileHandle(fileName);
                 const file = await fileHandle.getFile();
                 const text = await file.text();
@@ -4175,11 +3859,6 @@
 
         async function readTextFile(dirHandle, fileName) {
             try {
-                if (isElectronDesktopApp() && dirHandle && dirHandle.path && electronDesktopApi && typeof electronDesktopApi.readTextFile === 'function') {
-                    const sep = dirHandle.path.includes('/') ? '/' : '\\';
-                    const fullPath = dirHandle.path + sep + fileName;
-                    return await electronDesktopApi.readTextFile(fullPath);
-                }
                 const fileHandle = await dirHandle.getFileHandle(fileName);
                 const file = await fileHandle.getFile();
                 return file.text();
@@ -4190,11 +3869,6 @@
 
         async function fileExists(dirHandle, fileName) {
             try {
-                if (isElectronDesktopApp() && dirHandle && dirHandle.path && electronDesktopApi && typeof electronDesktopApi.pathExists === 'function') {
-                    const sep = dirHandle.path.includes('/') ? '/' : '\\';
-                    const fullPath = dirHandle.path + sep + fileName;
-                    return await electronDesktopApi.pathExists(fullPath);
-                }
                 await dirHandle.getFileHandle(fileName);
                 return true;
             } catch (error) {
@@ -4735,6 +4409,28 @@
             return relativeBase;
         }
 
+        async function sendHandleToServiceWorker(handle) {
+            if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
+                try { await navigator.serviceWorker.ready; } catch (e) { /* ignore */ }
+                if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+            }
+            return new Promise((resolve) => {
+                const mc = new MessageChannel();
+                const timeout = setTimeout(() => resolve(false), 3000);
+                mc.port1.onmessage = (e) => {
+                    if (e.data && e.data.type === 'library-root-ready') {
+                        clearTimeout(timeout);
+                        mc.port1.close();
+                        resolve(true);
+                    }
+                };
+                navigator.serviceWorker.controller.postMessage(
+                    { type: 'set-library-root', handle },
+                    [mc.port2]
+                );
+            });
+        }
+
         async function openLibraryPage(relativePath, { query = null, label = 'page', pageType = 'homepage' } = {}) {
             if (!state.rootHandle) {
                 setStatus('Choose a library folder first.');
@@ -4742,20 +4438,19 @@
                 return false;
             }
 
-            if (isElectronDesktopApp() && state.rootHandle.path) {
-                const opened = await electronDesktopApi.openLibraryPage({
-                    rootPath: state.rootHandle.path,
-                    relativePath,
-                    query,
-                    label,
-                    pageType,
-                });
-                if (!opened) {
-                    setStatus(`Unable to open ${label}.`);
-                    showToast(`Unable to open ${label}.`, 'error');
+            if (typeof state.rootHandle.getFileHandle === 'function' && navigator.serviceWorker) {
+                const sent = await sendHandleToServiceWorker(state.rootHandle);
+                if (sent) {
+                    const libUrl = new URL('/_lib/' + relativePath, window.location.href);
+                    if (query) {
+                        Object.entries(query).forEach(([k, v]) => libUrl.searchParams.set(k, v));
+                    }
+                    const opened = window.open(libUrl.href, '_blank', 'noopener');
+                    if (opened) return true;
+                    setStatus(`Popup blocked while opening ${label}.`);
+                    showToast(`Popup blocked while opening ${label}.`, 'warning');
                     return false;
                 }
-                return true;
             }
 
             const launchBaseUrl = await resolveLibraryLaunchBaseUrl(relativePath, label);
@@ -5504,7 +5199,7 @@
         await writeFile(dbDir, 'fonts.js', fontsJsContent);
 
         await loadFontsIntoSelect();
-        await notifyPreviewWindowsReload();
+        await notifyLibraryReload();
 
         setStatus(`Successfully updated ${fontFileGroups.size} font families.`);
         showToast(`🔤 Updated ${fontFileGroups.size} font families.`, 'success');
@@ -5577,19 +5272,7 @@
                     const actions = document.createElement('div');
                     actions.className = 'font-manager-item-actions';
 
-                    const folderBtn = document.createElement('button');
-                    folderBtn.className = 'font-manager-item-btn';
-                    folderBtn.title = 'Open font folder';
-                    folderBtn.innerHTML = getIcon('folder', { width: 14, height: 14 });
-                    folderBtn.addEventListener('click', async () => {
-                        try {
-                            if (electronDesktopApi && electronDesktopApi.revealInExplorer && state.rootHandle && state.rootHandle.path) {
-                                const fontDir = (state.rootHandle.path + '\\fonts\\' + font.prefix).replace(/[\\\/]$/, '');
-                                await electronDesktopApi.revealInExplorer(fontDir);
-                            }
-                        } catch (e) { /* ignore */ }
-                    });
-                    actions.appendChild(folderBtn);
+
 
                     const deleteBtn = document.createElement('button');
                     deleteBtn.className = 'font-manager-item-btn danger';
@@ -5787,6 +5470,8 @@
                 return;
             }
 
+            resetForm();
+
             showScanModal('Loading Library...', 'Reading catalog...');
             try {
                 updateScanModal(10, 'Reading catalog...', 'catalog.json');
@@ -5805,7 +5490,6 @@
                     const libraryUrl = normalizeLibraryBaseUrl(new URL('./', window.location.href).href);
                     if (libraryUrl) {
                         state.currentLibraryUrl = libraryUrl;
-                        localStorage.setItem(RECENT_LIBRARY_URL_KEY, libraryUrl);
                     }
                 }
 
@@ -5892,8 +5576,8 @@
                 }
             }
 
-            const validExt = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg', '.avif', '.mp4', '.webm', '.mov', '.m4v', '.ogg', '.ogv', '.avi'];
-            const coverExt = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg', '.avif', '.mp4', '.webm', '.mov', '.m4v', '.ogg', '.ogv', '.avi'];
+            const validExt = [...IMAGE_PICKER_EXTENSIONS, ...VIDEO_PICKER_EXTENSIONS, ...AUDIO_PICKER_EXTENSIONS];
+            const coverExt = validExt;
             const imageMap = new Map();
             const coverMediaMap = new Map();
 
@@ -6004,7 +5688,7 @@
             await writeCatalog(state.stories);
 
             updateScanModal(92, 'Reloading preview windows...', '');
-            await notifyPreviewWindowsReload();
+            await notifyLibraryReload();
 
             updateScanModal(95, 'Rendering story list...', `${state.stories.length} stories`);
             renderStoryList();
@@ -6212,6 +5896,7 @@
 
         // Auto-save current story before switching to another
         async function autoSaveCurrentStory() {
+            if (!state.rootHandle) return false;
             // Check if there's a story being edited and it has content
             if (state.selectedId && storyTextInput && storyTextInput.value.trim()) {
                 // Check if there are unsaved changes by comparing with current catalog
@@ -6279,6 +5964,13 @@
                                 setStatus(`Auto-saved ${title}.`);
                             } catch (error) {
                                 console.error('Auto-save failed:', error);
+                                if (isStaleHandleError(error)) {
+                                    state.rootHandle = null;
+                                    setStatus('Library folder permission lost. Please choose your library folder again.');
+                                    showToast('Library handle expired — re-select your folder.', 'warning');
+                                } else {
+                                    setStatus(`Auto-save failed: ${error.message || error}`);
+                                }
                             }
                         }
                     }
@@ -6286,18 +5978,18 @@
             }
         }
 
-        // Click handler for editing story - with auto-save
-        async function handleCardClick(storyId, event) {
+        // Click handler for editing story
+        function handleCardClick(storyId, event) {
+            if (!state.rootHandle) {
+                setStatus('Library folder permission lost. Please choose your library folder again.');
+                return;
+            }
             // Don't trigger edit if clicking on checkbox or drag zone
             const target = event.target;
             if (target.closest('.story-select-toggle') || target.closest('.story-reorder-controls')) {
                 return;
             }
             
-            // Auto-save current story before switching
-            await autoSaveCurrentStory();
-            
-            // Now open the clicked story for editing
             editStory(storyId);
         }
 
@@ -6496,7 +6188,7 @@
             applyDisplayOrder();
             reindexReportNumbers();
             await writeCatalog(state.stories);
-            await notifyPreviewWindowsReload();
+            await notifyLibraryReload();
             renderStoryList();
             setStatus('Story order updated.');
         }
@@ -6512,7 +6204,7 @@
             applyDisplayOrder();
             reindexReportNumbers();
             await writeCatalog(state.stories);
-            await notifyPreviewWindowsReload();
+            await notifyLibraryReload();
             renderStoryList();
             setStatus('Story order updated.');
         }
@@ -6528,7 +6220,7 @@
             applyDisplayOrder();
             reindexReportNumbers();
             await writeCatalog(state.stories);
-            await notifyPreviewWindowsReload();
+            await notifyLibraryReload();
             renderStoryList();
             setStatus('Story order updated.');
         }
@@ -6925,7 +6617,7 @@
 
                 sortStories();
                 await writeCatalog(state.stories);
-                await notifyPreviewWindowsReload();
+                await notifyLibraryReload();
 
                 setStatus(`Saved ${title}.`);
                 selectedStoryIds.clear();
@@ -7226,7 +6918,7 @@
                 reindexReportNumbers();
                 await clearSavedStoryPasswords(idsToRemove);
                 await writeCatalog(state.stories);
-                await notifyPreviewWindowsReload();
+                await notifyLibraryReload();
 
                 selectedStoryIds.clear();
                 resetForm();
@@ -7244,8 +6936,6 @@
                 setStatus('Choose a library folder first.');
                 return;
             }
-
-            await autoSaveCurrentStory();
 
             const id = generateStoryId();
             const reportNumber = getNextReportNumber();
@@ -7277,7 +6967,7 @@
 
                 state.stories.push(entry);
                 await writeCatalog(state.stories);
-                await notifyPreviewWindowsReload();
+                await notifyLibraryReload();
                 renderStoryList();
                 await editStory(id);
                 storyTextInput.value = templateText;
@@ -7300,7 +6990,7 @@
             try {
                 reindexReportNumbers();
                 await writeCatalog(state.stories);
-                await notifyPreviewWindowsReload();
+                await notifyLibraryReload();
                 if (state.selectedId) {
                     const story = state.stories.find(s => s.id === state.selectedId);
                     if (story && reportNumberInput) {
@@ -7424,10 +7114,8 @@
                                         const handle = await pickRelocationFile({
                                             types: [
                                                 {
-                                                    description: mediaType === 'video' ? 'Video files' : 'Image files',
-                                                    accept: mediaType === 'video'
-                                                        ? { 'video/*': ['.mp4', '.webm', '.mov', '.m4v', '.ogg', '.ogv', '.avi'] }
-                                                        : { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.svg', '.avif'] },
+                                                    description: mediaType === 'video' ? 'Video files' : (mediaType === 'audio' ? 'Audio files' : 'Image files'),
+                                                    accept: mediaPickerAcceptFor(mediaType),
                                                 },
                                             ],
                                         });
@@ -7476,12 +7164,8 @@
                                     const handle = await pickRelocationFile({
                                         types: [
                                             {
-                                                description: expectedCoverType === 'video' ? 'Video cover' : (expectedCoverType === 'gif' ? 'GIF cover' : 'Image cover'),
-                                                accept: expectedCoverType === 'video'
-                                                    ? { 'video/*': ['.mp4', '.webm', '.mov', '.m4v', '.ogg', '.ogv', '.avi'] }
-                                                    : {
-                                                        'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg', '.avif'],
-                                                    },
+                                                description: expectedCoverType === 'video' ? 'Video cover' : (expectedCoverType === 'audio' ? 'Audio cover' : (expectedCoverType === 'gif' ? 'GIF cover' : 'Image cover')),
+                                                accept: mediaPickerAcceptFor(expectedCoverType)
                                             },
                                         ],
                                     });
@@ -7531,7 +7215,7 @@
 
             await pruneSavedStoryPasswords(state.stories.map(story => story.id));
             await writeCatalog(state.stories);
-            await notifyPreviewWindowsReload();
+            await notifyLibraryReload();
             renderStoryList();
             const passwordSummaryParts = [];
             if (passwordMigration.importedStories > 0) {
@@ -7573,7 +7257,7 @@
                     cancelText: 'Keep Open',
                 });
                 if (!confirmed) return;
-                autoSaveCurrentStory().catch(() => {});
+                resetForm();
                 state.rootHandle = null;
                 state.stories = [];
                 state.currentLibraryUrl = '';
@@ -7590,7 +7274,7 @@
         if (buildLibraryBtn) {
             buildLibraryBtn.addEventListener('click', openLibraryBuilder);
         }
-        openRecentBtn.addEventListener('click', () => tryUseRecentHandle(false));
+        if (openRecentBtn) openRecentBtn.addEventListener('click', () => tryUseRecentHandle(false));
         if (openHomepageBtn) {
             openHomepageBtn.addEventListener('click', event => {
                 if (event.shiftKey) {
@@ -7609,48 +7293,6 @@
                 void openStoryPreviewInSelectedLibrary(state.selectedEntry.id);
             });
         }
-        if (revealLibraryBtn) {
-            revealLibraryBtn.addEventListener('click', async () => {
-                if (!state.rootHandle) {
-                    showToast('No library selected', 'warning');
-                    return;
-                }
-
-                if (state.rootHandle.path && electronDesktopApi && electronDesktopApi.revealInExplorer) {
-                    const result = await electronDesktopApi.revealInExplorer(state.rootHandle.path);
-                    if (!result.success) {
-                        showToast(`Cannot open folder: ${result.error || 'Unknown error'}`, 'error');
-                    }
-                    return;
-                }
-
-                let libraryUrl = state.currentLibraryUrl;
-                if (!libraryUrl) {
-                    libraryUrl = localStorage.getItem(RECENT_LIBRARY_URL_KEY);
-                }
-                if (!libraryUrl && isElectronDesktopApp() && window.electronDataManager.resolveLibraryPath) {
-                    const savedPath = await window.electronDataManager.resolveLibraryPath();
-                    if (savedPath) {
-                        libraryUrl = normalizeLibraryBaseUrl(`file:///${savedPath.replace(/\\/g, '/')}/`);
-                    }
-                }
-
-                if (!libraryUrl) {
-                    showToast('Cannot determine library path', 'warning');
-                    return;
-                }
-
-                const folderPath = new URL(libraryUrl).pathname.replace(/^\/([A-Z]:)/i, '$1').replace(/\\/g, '/').replace(/\/$/, '');
-                if (isElectronDesktopApp() && window.electronDataManager.revealInExplorer) {
-                    const result = await window.electronDataManager.revealInExplorer(folderPath);
-                    if (!result.success) {
-                        showToast(`Cannot open folder: ${result.error || 'Unknown error'}`, 'error');
-                    }
-                } else {
-                    window.open(`file://${folderPath}`);
-                }
-            });
-        }
         if (scanLibraryBtn) {
             scanLibraryBtn.addEventListener('click', async () => {
                 if (!state.rootHandle) {
@@ -7667,41 +7309,8 @@
         }
 
         const themeToggleBtn = document.getElementById('theme-toggle');
-        if (themeToggleBtn && isElectronDesktopApp()) {
-            const savedTheme = localStorage.getItem('preferredTheme') || 'dark';
-            if (savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-                themeToggleBtn.innerHTML = typeof getIcon === 'function' ? getIcon('dark', { width: 18, height: 18 }) : '&#x1F319;';
-            }
-            themeToggleBtn.addEventListener('click', () => {
-                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-                if (isLight) {
-                    document.documentElement.removeAttribute('data-theme');
-                    themeToggleBtn.innerHTML = typeof getIcon === 'function' ? getIcon('light', { width: 18, height: 18 }) : '&#x2600;';
-                    localStorage.setItem('preferredTheme', 'dark');
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'light');
-                    themeToggleBtn.innerHTML = typeof getIcon === 'function' ? getIcon('dark', { width: 18, height: 18 }) : '&#x1F319;';
-                    localStorage.setItem('preferredTheme', 'light');
-                }
-            });
-        }
-
-        const pinWindowBtn = document.getElementById('pin-window');
-        if (pinWindowBtn && isElectronDesktopApp() && window.electronDataManager.setAlwaysOnTop) {
-            pinWindowBtn.addEventListener('click', async () => {
-                const isPinned = await window.electronDataManager.getAlwaysOnTop();
-                const newState = !isPinned;
-                await window.electronDataManager.setAlwaysOnTop(newState);
-                if (newState) {
-                    pinWindowBtn.classList.add('pinned');
-                    pinWindowBtn.setAttribute('title', 'Unpin Window');
-                } else {
-                    pinWindowBtn.classList.remove('pinned');
-                    pinWindowBtn.setAttribute('title', 'Always on Top');
-                }
-            });
-        }
+        let followSystemTheme = localStorage.getItem('followSystem') === 'true';
+        const systemThemeMQ = window.matchMedia('(prefers-color-scheme: dark)');
 
         const accentColorBtn = document.getElementById('accent-color-btn');
         const accentPickerTooltip = document.getElementById('accent-picker-tooltip');
@@ -7710,6 +7319,54 @@
             '#3ef0c1', '#0078d4', '#8b5cf6', '#ec4899', '#ef4444', '#f97316',
             '#eab308', '#22c55e', '#06b6d4', '#6366f1', '#f43f5e', '#f59e0b',
         ];
+
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            if (themeToggleBtn) {
+                themeToggleBtn.innerHTML = theme === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19';
+            }
+            const savedAccent = localStorage.getItem(ACCENT_COLOR_KEY);
+            if (savedAccent) setAccentColor(savedAccent);
+        }
+
+        function handleSystemThemeChange() {
+            if (!followSystemTheme) return;
+            applyTheme(systemThemeMQ.matches ? 'dark' : 'light');
+        }
+
+        function updateThemeToggleState() {
+            if (!themeToggleBtn) return;
+            if (followSystemTheme) {
+                themeToggleBtn.disabled = true;
+                themeToggleBtn.style.opacity = '0.4';
+                themeToggleBtn.style.cursor = 'not-allowed';
+                themeToggleBtn.title = 'System theme active — disable "Follow system theme" in Settings';
+            } else {
+                themeToggleBtn.disabled = false;
+                themeToggleBtn.style.opacity = '';
+                themeToggleBtn.style.cursor = '';
+                themeToggleBtn.title = 'Toggle Light/Dark Theme';
+            }
+        }
+
+        if (followSystemTheme) {
+            applyTheme(systemThemeMQ.matches ? 'dark' : 'light');
+            systemThemeMQ.addEventListener('change', handleSystemThemeChange);
+        } else {
+            const savedTheme = localStorage.getItem('preferredTheme') || 'dark';
+            applyTheme(savedTheme);
+        }
+        updateThemeToggleState();
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                if (followSystemTheme) return;
+                const isDark = document.body.getAttribute('data-theme') === 'dark';
+                const newTheme = isDark ? 'light' : 'dark';
+                applyTheme(newTheme);
+                localStorage.setItem('preferredTheme', newTheme);
+            });
+        }
 
         function hexToRgb(hex) {
             const h = hex.replace('#', '');
@@ -7782,7 +7439,13 @@
             [10, 15, 30, 35, 50, 60, 90].forEach(a => {
                 sp(`--accent-2-alpha-${a}`, `rgba(${r2}, ${g2}, ${b2}, ${a / 100})`);
             });
-            sp('--bg-gradient', `linear-gradient(180deg, rgba(${r}, ${g}, ${b}, 0.04) 0%, rgba(${r2}, ${g2}, ${b2}, 0.02) 50%, #f3f3f3 100%)`);
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                root.style.removeProperty('--bg-gradient');
+                body.style.removeProperty('--bg-gradient');
+            } else {
+                sp('--bg-gradient', `linear-gradient(180deg, rgba(${r}, ${g}, ${b}, 0.04) 0%, rgba(${r2}, ${g2}, ${b2}, 0.02) 50%, #f3f3f3 100%)`);
+            }
             sp('--link', hex);
             localStorage.setItem(ACCENT_COLOR_KEY, hex);
             if (accentPickerGrid) {
@@ -7833,6 +7496,12 @@
             });
         }
 
+        const savedUiFont = localStorage.getItem('uiFont');
+        if (savedUiFont) {
+            document.documentElement.style.setProperty('--ui-font', `'${savedUiFont}'`);
+            document.documentElement.style.fontFamily = `'${savedUiFont}', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif`;
+        }
+
         if (helpBtn) {
             helpBtn.addEventListener('click', () => {
                 openHelpModal();
@@ -7842,11 +7511,14 @@
         const settingsBtn = document.getElementById('settings-btn');
         const settingsModal = document.getElementById('settings-modal');
         const settingsClose = document.getElementById('settings-close');
-        const settingAutoRun = document.getElementById('setting-auto-run');
-        const settingCloseToTray = document.getElementById('setting-close-to-tray');
-        const settingStartMinimized = document.getElementById('setting-start-minimized');
         const settingFollowSystem = document.getElementById('setting-follow-system');
         const settingUiFont = document.getElementById('setting-ui-font');
+
+        void loadSystemFontsIntoUI().then(() => {
+            if (settingUiFont && savedUiFont) {
+                settingUiFont.value = savedUiFont;
+            }
+        });
 
         function openSettingsModal() {
             if (!settingsModal) return;
@@ -7863,47 +7535,44 @@
         }
 
         async function loadSettingsIntoUI() {
-            if (!isElectronDesktopApp() || !electronDesktopApi.getSettings) return;
-            const settings = await electronDesktopApi.getSettings();
-            if (settingAutoRun) settingAutoRun.checked = !!settings.autoRun;
-            if (settingCloseToTray) settingCloseToTray.checked = !!settings.closeToTray;
-            if (settingStartMinimized) {
-                settingStartMinimized.checked = !!settings.startMinimized;
-                settingStartMinimized.disabled = !settings.autoRun;
-            }
-            if (settingFollowSystem) settingFollowSystem.checked = !!settings.followSystem;
-            if (settingUiFont && settings.uiFont !== undefined) {
-                settingUiFont.value = settings.uiFont;
+            if (settingFollowSystem) settingFollowSystem.checked = localStorage.getItem('followSystem') === 'true';
+            if (settingUiFont) {
+                const savedFont = localStorage.getItem('uiFont') || '';
+                settingUiFont.value = savedFont;
+                if (savedFont) {
+                    document.documentElement.style.setProperty('--ui-font', `'${savedFont}'`);
+                    document.documentElement.style.fontFamily = `'${savedFont}', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif`;
+                }
             }
         }
 
         async function loadSystemFontsIntoUI() {
-            if (!isElectronDesktopApp() || !electronDesktopApi.getSystemFonts || !settingUiFont) return;
-            const fonts = await electronDesktopApi.getSystemFonts();
+            if (!settingUiFont) return;
+            const fonts = platform.getSystemFonts ? await platform.getSystemFonts() : [];
+            if (!fonts.length) return;
             const currentValue = settingUiFont.value;
             settingUiFont.innerHTML = '<option value="">Default</option>';
             fonts.forEach(font => {
                 const option = document.createElement('option');
                 option.value = font;
                 option.textContent = font;
+                option.style.fontFamily = `'${font}', sans-serif`;
                 settingUiFont.appendChild(option);
             });
             settingUiFont.value = currentValue;
+            settingUiFont.style.fontFamily = currentValue ? `'${currentValue}', sans-serif` : '';
+            settingUiFont.addEventListener('change', () => {
+                const v = settingUiFont.value;
+                settingUiFont.style.fontFamily = v ? `'${v}', sans-serif` : '';
+            });
         }
 
         async function saveCurrentSettings() {
-            if (!isElectronDesktopApp() || !electronDesktopApi.saveSettings) return;
-            const settings = {
-                autoRun: settingAutoRun ? settingAutoRun.checked : false,
-                closeToTray: settingCloseToTray ? settingCloseToTray.checked : false,
-                startMinimized: settingStartMinimized && !settingStartMinimized.disabled ? settingStartMinimized.checked : false,
-                followSystem: settingFollowSystem ? settingFollowSystem.checked : false,
-                uiFont: settingUiFont ? settingUiFont.value : '',
-            };
-            await electronDesktopApi.saveSettings(settings);
+            if (settingFollowSystem) localStorage.setItem('followSystem', String(settingFollowSystem.checked));
+            if (settingUiFont) localStorage.setItem('uiFont', settingUiFont.value);
         }
 
-        if (settingsBtn && isElectronDesktopApp()) {
+        if (settingsBtn) {
             settingsBtn.hidden = false;
             settingsBtn.addEventListener('click', () => {
                 openSettingsModal();
@@ -7919,29 +7588,27 @@
                 }
             });
         }
-        if (settingAutoRun) {
-            settingAutoRun.addEventListener('change', () => {
-                if (settingStartMinimized) {
-                    settingStartMinimized.disabled = !settingAutoRun.checked;
-                }
-                void saveCurrentSettings();
-            });
-        }
-        if (settingStartMinimized) {
-            settingStartMinimized.addEventListener('change', () => { void saveCurrentSettings(); });
-        }
-        if (settingCloseToTray) {
-            settingCloseToTray.addEventListener('change', () => { void saveCurrentSettings(); });
-        }
         if (settingFollowSystem) {
-            settingFollowSystem.addEventListener('change', () => { void saveCurrentSettings(); });
+            settingFollowSystem.addEventListener('change', () => {
+                followSystemTheme = settingFollowSystem.checked;
+                localStorage.setItem('followSystem', String(followSystemTheme));
+                if (followSystemTheme) {
+                    applyTheme(systemThemeMQ.matches ? 'dark' : 'light');
+                    systemThemeMQ.addEventListener('change', handleSystemThemeChange);
+                } else {
+                    systemThemeMQ.removeEventListener('change', handleSystemThemeChange);
+                    const current = document.body.getAttribute('data-theme') || 'dark';
+                    localStorage.setItem('preferredTheme', current);
+                }
+                updateThemeToggleState();
+            });
         }
         if (settingUiFont) {
             settingUiFont.addEventListener('change', () => {
                 void saveCurrentSettings();
                 const fontFamily = settingUiFont.value || '';
-                document.documentElement.style.setProperty('--ui-font', fontFamily || 'Segoe UI');
-            });
+                document.documentElement.style.setProperty('--ui-font', `'${fontFamily || 'Segoe UI'}'`);
+                document.documentElement.style.fontFamily = `'${fontFamily || 'Segoe UI'}', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif`;            });
         }
         if (helpClose) {
             helpClose.addEventListener('click', closeHelpModal);
@@ -7954,11 +7621,6 @@
         }
         if (libraryBuilderCancelBtn) {
             libraryBuilderCancelBtn.addEventListener('click', closeLibraryBuilder);
-        }
-        if (libraryBuilderPickPathBtn) {
-            libraryBuilderPickPathBtn.addEventListener('click', () => {
-                void chooseLibraryBuilderLocation();
-            });
         }
         if (libraryBuilderNameInput) {
             libraryBuilderNameInput.addEventListener('input', () => {
@@ -8222,9 +7884,9 @@
                     return;
                 }
                 const type = detectCoverMediaType(file.name, file.type);
-                if (type !== 'image' && type !== 'gif' && type !== 'video') {
-                    setStatus('Replacement must be an image/GIF/video file.');
-                    showToast('Replacement must be an image/GIF/video file.', 'error');
+                if (type !== 'image' && type !== 'gif' && type !== 'video' && type !== 'audio') {
+                    setStatus('Replacement must be an image/GIF/video/audio file.');
+                    showToast('Replacement must be an image/GIF/video/audio file.', 'error');
                     replaceImageInput.value = '';
                     return;
                 }
@@ -8264,8 +7926,8 @@
                     return;
                 }
                 const mediaType = detectCoverMediaType(file.name, file.type);
-                if (mediaType !== 'image' && mediaType !== 'gif' && mediaType !== 'video') {
-                    setStatus('Homepage cover must be an image/GIF/video file.');
+                if (mediaType !== 'image' && mediaType !== 'gif' && mediaType !== 'video' && mediaType !== 'audio') {
+                    setStatus('Homepage cover must be an image/GIF/video/audio file.');
                     coverMediaInput.value = '';
                     return;
                 }
@@ -8409,8 +8071,6 @@
 
         function initIcons() {
             if (typeof getIcon !== 'function') return;
-            if (windowMinimizeBtn) windowMinimizeBtn.innerHTML = getIcon('minimize', { width: 16, height: 16 });
-            if (windowCloseBtn) windowCloseBtn.innerHTML = getIcon('closeRound', { width: 16, height: 16 });
             if (chooseFolderBtn) chooseFolderBtn.innerHTML = getIcon('folder', { width: 18, height: 18 });
             if (ejectLibraryBtn) ejectLibraryBtn.innerHTML = getIcon('close', { width: 18, height: 18 });
             if (buildLibraryBtn) buildLibraryBtn.innerHTML = getIcon('board', { width: 18, height: 18 });
@@ -8419,16 +8079,14 @@
             if (fontManagerBtn) fontManagerBtn.innerHTML = getIcon('font', { width: 18, height: 18 });
             if (openHomepageBtn) openHomepageBtn.innerHTML = getIcon('globalGraph', { width: 18, height: 18 });
             if (openStoryBtn) openStoryBtn.innerHTML = getIcon('cloudSucc', { width: 18, height: 18 });
-            if (revealLibraryBtn) revealLibraryBtn.innerHTML = getIcon('eye', { width: 18, height: 18 });
             if (themeToggleBtn) themeToggleBtn.innerHTML = getIcon('theme', { width: 18, height: 18 });
-            if (pinWindowBtn) pinWindowBtn.innerHTML = getIcon('pin', { width: 18, height: 18 });
             if (helpBtn) helpBtn.innerHTML = getIcon('help', { width: 18, height: 18 });
             if (settingsBtn) settingsBtn.innerHTML = getIcon('settings', { width: 18, height: 18 });
             if (createStoryBtn) createStoryBtn.innerHTML = getIcon('add', { width: 16, height: 16 });
             if (removeSelectedBtn) removeSelectedBtn.innerHTML = getIcon('trash', { width: 16, height: 16 });
             if (cleanupSelectedBtn) cleanupSelectedBtn.innerHTML = getIcon('clear', { width: 16, height: 16 });
             if (reindexStoriesBtn) reindexStoriesBtn.innerHTML = getIcon('sort', { width: 16, height: 16 });
-            const saveBtn = document.querySelector('button[form="story-form"]:not(.ghost)');
+            const saveBtn = document.querySelector('button[form="story-form"]');
             if (saveBtn) saveBtn.innerHTML = getIcon('cloudSucc', { width: 18, height: 18 }) + ' Save';
             const loadBtn = document.getElementById('load-story-btn');
             if (loadBtn) loadBtn.innerHTML = getIcon('upload', { width: 18, height: 18 }) + ' Load';
@@ -8489,17 +8147,29 @@
         setStoryEditorLocked(false);
         initUndoHistory(storyTextInput ? storyTextInput.value : '');
         if (buildLibraryBtn) {
-            buildLibraryBtn.disabled = !canBuildNewLibraryTemplate();
-            if (!canBuildNewLibraryTemplate()) {
-                buildLibraryBtn.title = 'Build New Library is available in the Electron desktop app.';
-            }
+            buildLibraryBtn.disabled = false;
+            buildLibraryBtn.title = 'Build a new library from the clean template.';
         }
-        void initializeElectronWindowChrome();
+        const downloadTemplateBtn = document.getElementById('library-builder-download');
+        if (downloadTemplateBtn) {
+            downloadTemplateBtn.addEventListener('click', async () => {
+                if (libraryBuilderNote) libraryBuilderNote.textContent = 'Preparing template download...';
+                try {
+                    await platform.downloadTemplateZip();
+                    if (libraryBuilderNote) libraryBuilderNote.textContent = 'Template downloaded. Unzip it and choose the folder in Data Manager.';
+                    showToast('Template downloaded.', 'success');
+                } catch (error) {
+                    const message = error && error.message ? error.message : 'Unable to download template.';
+                    if (libraryBuilderNote) libraryBuilderNote.textContent = message;
+                    showToast(message, 'error');
+                }
+            });
+        }
+        setTimeout(() => tryUseRecentHandle(true), 0);
         window.addEventListener('beforeunload', () => {
             releaseAllMediaUrls();
             clearLibraryPreviewCaches();
         });
-        setTimeout(() => tryUseRecentHandle(true), 0);
 
         const loadingScreen = document.getElementById('app-loading-screen');
         if (loadingScreen) {

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Gitea post-receive hook: publish the "Manager Tools" subtree to the static web root.
+set -e
+
+REPO="${GIT_DIR:-/data/git/repositories/xedryk/library-manager.git}"
+WEB_ROOT="${MANAGER_WEB_ROOT:-/data/www/manager}"
+BRANCH="${MANAGER_DEPLOY_BRANCH:-main}"
+
+git config --global --add safe.directory "$REPO" 2>/dev/null || true
+mkdir -p "$WEB_ROOT"
+
+git --git-dir="$REPO" archive "$BRANCH" "Manager Tools" \
+  | tar -x -C "$WEB_ROOT" --strip-components=1
+
+chown -R 1000:1000 "$WEB_ROOT" 2>/dev/null || true

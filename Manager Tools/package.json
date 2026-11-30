@@ -1,83 +1,11 @@
 {
-  "name": "xedryk-data-manager",
-  "productName": "Xedryk Data Manager",
-  "version": "1.0.1",
-  "description": "Windows-only Electron shell for Xedryk's Lab System Data Manager.",
+  "name": "xedryk-library-manager",
   "private": true,
-  "main": "main.js",
+  "version": "1.0.1",
+  "description": "Hosted/offline web app for managing Xedryk gallery libraries (Data Manager).",
   "license": "UNLICENSED",
-  "os": [
-    "win32"
-  ],
   "scripts": {
-    "start": "electron .",
-    "pack": "electron-builder --dir --win",
-    "dist": "electron-builder --win",
-    "dist:portable": "electron-builder --win portable"
-  },
-  "devDependencies": {
-    "@tauri-apps/cli": "^2.11.4",
-    "electron": "^42.0.0",
-    "electron-builder": "^26.0.0"
-  },
-  "build": {
-    "appId": "com.xedryk.datamanager",
-    "productName": "Xedryk Data Manager",
-    "directories": {
-      "buildResources": "build",
-      "output": "dist"
-    },
-    "files": [
-      "Data_Manager.html",
-      "app.ico",
-      "build/**/*",
-      "css/**/*",
-      "default_gallery/**/*",
-      "icons/**/*",
-      "js/**/*",
-      "library_template/**/*",
-      "vendor/**/*",
-      "main.js",
-      "package.json",
-      "preload.js"
-    ],
-    "asarUnpack": [
-      "default_gallery/**/*",
-      "build/**/*"
-    ],
-    "win": {
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false,
-      "executableName": "Xedryk Data Manager",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "dir",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
-    },
-    "portable": {
-      "artifactName": "${productName}-${version}-${arch}-lite.${ext}"
-    },
-    "afterPack": "./scripts/afterPack.js"
+    "start": "python -m http.server 8080",
+    "serve": "python -m http.server 8080"
   }
 }

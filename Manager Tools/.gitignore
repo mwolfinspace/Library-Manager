@@ -1,6 +1,6 @@
 node_modules/
 dist/
-out/
 release/
-portable/
 *.log
+Thumbs.db
+.DS_Store

@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Xedryk's Lab System - Data Manager</title>
-    <link rel="stylesheet" href="css/data_manager.css" />
-    <script src="js/icon-helper.js"></script>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="stylesheet" href="css/data_manager.css?v=sw7" />
+    <script src="js/icon-helper.js?v=sw7"></script>
 </head>
 <body onload="loadIconSprite()">
     <div class="app-loading-screen" id="app-loading-screen">
@@ -51,16 +55,15 @@
             </div>
         </div>
     </div>
-    <div class="app-titlebar" id="app-titlebar" hidden>
+    <div class="app-titlebar" id="app-titlebar">
         <div class="app-titlebar-drag">
-            <img class="app-titlebar-logo" src="" alt="Logo" id="app-titlebar-logo">
-            <strong id="app-titlebar-text">Data Manager</strong>
+            <img class="app-titlebar-logo" src="favicon.png" alt="Logo" id="app-titlebar-logo">
+            <strong id="app-titlebar-text">Xedryk's Lab System</strong>
         </div>
         <div class="app-titlebar-tools" id="app-titlebar-tools">
             <button class="titlebar-btn" id="choose-folder" type="button" title="Open Library Folder"></button>
             <button class="titlebar-btn" id="eject-library" type="button" title="Close Library" hidden></button>
             <button class="titlebar-btn" id="build-library" type="button" title="Build New Library"></button>
-            <button class="titlebar-btn" id="open-recent" type="button" title="Open Recent"></button>
             <div class="titlebar-divider"></div>
             <button class="titlebar-btn" id="scan-library" type="button" title="Scan & Reload Library"></button>
             <div class="titlebar-divider"></div>
@@ -68,25 +71,16 @@
             <div class="titlebar-divider"></div>
             <button class="titlebar-btn" id="open-homepage" type="button" title="Open Homepage"></button>
             <button class="titlebar-btn" id="open-story" type="button" title="Open Current Story" hidden></button>
-            <button class="titlebar-btn" id="reveal-library" type="button" title="Reveal Library Folder"></button>
             <div class="titlebar-divider"></div>
             <button class="titlebar-btn" id="theme-toggle" type="button" title="Toggle Light/Dark Theme"></button>
             <button class="titlebar-btn" id="accent-color-btn" type="button" title="Pick Accent Color"><span class="accent-color-indicator"></span></button>
             <div class="accent-picker-tooltip" id="accent-picker-tooltip">
                 <div class="accent-picker-grid" id="accent-picker-grid"></div>
             </div>
-            <button class="titlebar-btn" id="pin-window" type="button" title="Always on Top"></button>
             <div class="titlebar-divider"></div>
             <button class="titlebar-btn" id="help-btn" type="button" title="Help"></button>
             <button class="titlebar-btn" id="settings-btn" type="button" title="Settings" hidden></button>
             <div class="titlebar-drag-spacer"></div>
-        </div>
-        <div class="app-titlebar-actions">
-            <button class="app-window-btn" id="window-minimize" type="button" title="Minimize" aria-label="Minimize"></button>
-            <div class="titlebar-actions-gap"></div>
-            <button class="app-window-btn" id="window-maximize" type="button" title="Maximize" aria-label="Maximize"><span id="window-maximize-glyph">&#9723;</span></button>
-            <div class="titlebar-actions-gap"></div>
-            <button class="app-window-btn close" id="window-close" type="button" title="Close" aria-label="Close"></button>
         </div>
     </div>
     <div class="shell">
@@ -122,7 +116,7 @@
                 <div class="panel-header">
                     <h2>Story Manager</h2>
                     <div class="panel-actions">
-                        <button type="submit" form="story-form" title="Save story" aria-label="Save story"></button>
+                        <button type="submit" form="story-form" class="ghost" title="Save story" aria-label="Save story"></button>
                         <label class="checkbox close-after-save-toggle" title="After saving, clear editor for the next story">
                             <input type="checkbox" id="close-after-save" checked>
                             Auto close
@@ -197,7 +191,7 @@
                 <div class="panel-header">
                     <h2>Image Manager</h2>
                     <div class="panel-actions">
-                        <button type="button" id="add-images-btn" title="Add images or videos" aria-label="Add images or videos"></button>
+                        <button type="button" id="add-images-btn" class="ghost" title="Add images or videos" aria-label="Add images or videos"></button>
                         <button type="button" class="ghost" id="remove-images-btn" title="Remove selected media" aria-label="Remove selected media"></button>
                     </div>
                 </div>
@@ -214,9 +208,9 @@
                     </div>
                     <p class="hint" id="image-manager-summary">No media selected yet.</p>
                     <div class="image-card-grid" id="image-card-grid"></div>
-                    <input type="file" id="image-manager-input" accept="image/*,video/*" multiple hidden>
-                    <input type="file" id="replace-image-input" accept="image/*,video/*" hidden>
-                    <input type="file" id="cover-media-input" accept="image/*,video/*" hidden>
+                    <input type="file" id="image-manager-input" accept=".jpg,.jpeg,.jfif,.png,.apng,.webp,.avif,.gif,.bmp,.svg,.ico,.jxl,.heic,.heif,.tif,.tiff,.mp4,.m4v,.webm,.mov,.ogv,.ogg,.avi,.mkv,.mp3,.wav,.oga,.m4a,.aac,.flac,.opus" multiple hidden>
+                    <input type="file" id="replace-image-input" accept=".jpg,.jpeg,.jfif,.png,.apng,.webp,.avif,.gif,.bmp,.svg,.ico,.jxl,.heic,.heif,.tif,.tiff,.mp4,.m4v,.webm,.mov,.ogv,.ogg,.avi,.mkv,.mp3,.wav,.oga,.m4a,.aac,.flac,.opus" hidden>
+                    <input type="file" id="cover-media-input" accept=".jpg,.jpeg,.jfif,.png,.apng,.webp,.avif,.gif,.bmp,.svg,.ico,.jxl,.heic,.heif,.tif,.tiff,.mp4,.m4v,.webm,.mov,.ogv,.ogg,.avi,.mkv,.mp3,.wav,.oga,.m4a,.aac,.flac,.opus" hidden>
                 </div>
             </section>
         </main>
@@ -238,6 +232,7 @@
             <div class="media-preview-frame" id="media-preview-frame">
                 <img id="media-preview-image" alt="Preview image" hidden>
                 <video id="media-preview-video" controls loop playsinline hidden></video>
+                <audio id="media-preview-audio" controls hidden></audio>
             </div>
         </div>
     </div>
@@ -288,7 +283,7 @@
                 </div>
                 <button class="help-close" id="help-close" type="button" aria-label="Close">&#x2716;&#xFE0F;</button>
             </div>
-            <p class="help-body" id="help-body"></p>
+            <div class="help-body" id="help-body"></div>
             <div class="help-actions">
                 <button class="help-primary" id="help-ok" type="button">Got it</button>
             </div>
@@ -308,38 +303,8 @@
                 <div class="settings-section">
                     <div class="settings-item">
                         <div class="settings-item-info">
-                            <span class="settings-item-label">Auto run at Windows start</span>
-                            <span class="settings-item-desc">Launch app automatically when Windows starts</span>
-                        </div>
-                        <label class="ios-toggle">
-                            <input type="checkbox" id="setting-auto-run">
-                            <span class="ios-toggle-track"><span class="ios-toggle-thumb"></span></span>
-                        </label>
-                    </div>
-                    <div class="settings-item">
-                        <div class="settings-item-info">
-                            <span class="settings-item-label">Auto close to tray</span>
-                            <span class="settings-item-desc">Close button minimizes to system tray instead of exiting</span>
-                        </div>
-                        <label class="ios-toggle">
-                            <input type="checkbox" id="setting-close-to-tray">
-                            <span class="ios-toggle-track"><span class="ios-toggle-thumb"></span></span>
-                        </label>
-                    </div>
-                    <div class="settings-item">
-                        <div class="settings-item-info">
-                            <span class="settings-item-label">Auto start minimized</span>
-                            <span class="settings-item-desc">Start in system tray when Windows starts</span>
-                        </div>
-                        <label class="ios-toggle">
-                            <input type="checkbox" id="setting-start-minimized">
-                            <span class="ios-toggle-track"><span class="ios-toggle-thumb"></span></span>
-                        </label>
-                    </div>
-                    <div class="settings-item">
-                        <div class="settings-item-info">
                             <span class="settings-item-label">Follow system theme</span>
-                            <span class="settings-item-desc">Match Windows light/dark mode automatically</span>
+                            <span class="settings-item-desc">Match system light/dark mode automatically</span>
                         </div>
                         <label class="ios-toggle">
                             <input type="checkbox" id="setting-follow-system">
@@ -374,16 +339,9 @@
                 <button class="library-builder-close" id="library-builder-close" type="button" aria-label="Close"></button>
             </div>
             <p class="library-builder-body">
-                Copy the bundled `default_gallery` template into a new folder, then rename the visible homepage title for the new library.
+                Create a new library from the clean new-engine template. Pick a destination folder to build in place, or download the ZIP for offline use.
             </p>
             <form class="library-builder-form" id="library-builder-form">
-                <label>
-                    Destination
-                    <div class="library-builder-path-row">
-                        <input type="text" id="library-builder-path" placeholder="Choose where to create the library" readonly>
-                        <button class="ghost" id="library-builder-pick-path" type="button">Browse</button>
-                    </div>
-                </label>
                 <label>
                     Folder Name
                     <input type="text" id="library-builder-folder-name" placeholder="My_New_Library">
@@ -393,10 +351,17 @@
                     <input type="text" id="library-builder-name" placeholder="My New Library">
                 </label>
                 <p class="library-builder-note" id="library-builder-note">
-                    The new library opens automatically after it is created.
+                    Creates a clean template in the chosen folder. Use Download ZIP for an offline copy.
                 </p>
+                <div class="library-builder-progress" id="library-builder-progress" hidden>
+                    <div class="library-builder-progress-bar">
+                        <div class="library-builder-progress-fill" id="library-builder-progress-fill"></div>
+                    </div>
+                    <p class="library-builder-progress-text" id="library-builder-progress-text">0%</p>
+                </div>
                 <div class="library-builder-actions">
                     <button class="ghost" id="library-builder-cancel" type="button">Cancel</button>
+                    <button class="ghost" id="library-builder-download" type="button">Download ZIP</button>
                     <button id="library-builder-submit" type="submit">Build Library</button>
                 </div>
             </form>
@@ -420,7 +385,13 @@
         </div>
     </div>
 
-    <script src="js/data_manager.js"></script>
+    <script src="js/platform_adapter.js?v=sw7"></script>
+    <script src="js/data_manager.js?v=sw7"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js?v=sw7').catch(function() {});
+        }
+    </script>
 </body>
 </html>
 
