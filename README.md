@@ -19,7 +19,7 @@ This repository contains the **hosted web version** of Xedryk Library Manager / 
   - `default_gallery.zip` — downloadable copy of the clean template.
   - `sw.js` — service worker that serves selected library files through the File System Access API.
   - `decrypt/` — local decrypt/password helper data used by manager workflows (if present).
-- `database/`, `story/`, `media-scr/` at repo root may be local/user data depending on deployment; avoid committing private content.
+- The repository root intentionally contains only `Manager Tools/`, `README.md`, and `.gitignore` (plus `.git/`).
 
 ## Run locally (offline/static)
 
@@ -35,7 +35,27 @@ Then open `http://localhost:8080/Data_Manager.html`.
 
 Deploy the contents of `Manager Tools/` as static files. Ensure `Data_Manager.html`, `js/`, `css/`, `icons/`, `default_gallery/`, `default_gallery.zip`, and `sw.js` are served from the same origin/path layout.
 
-The Gitea push hook publishes only the `Manager Tools/` subtree to `/mnt/data/www/manager`. See `deploy/README.md` for server setup and rollback details.
+The Gitea push hook publishes only the `Manager Tools/` subtree to `/mnt/data/www/manager`, preserving the live `nginx.conf` and proxy routes. Install this as `hooks/post-receive.d/deploy.sh` in both `xedryk/Library-Manager.git` and `xedryk/Library-Manager-Web.git`:
+
+```bash
+#!/bin/bash
+set -e
+REPO="${GIT_DIR:-/data/git/repositories/xedryk/library-manager.git}"
+WEB_ROOT="${MANAGER_WEB_ROOT:-/data/www/manager}"
+BRANCH="${MANAGER_DEPLOY_BRANCH:-main}"
+
+git config --global --add safe.directory "$REPO" 2>/dev/null || true
+mkdir -p "$WEB_ROOT"
+
+# Replace app files but keep the live nginx.conf and proxy routes.
+find "$WEB_ROOT" -mindepth 1 -maxdepth 1 ! -name nginx.conf -exec rm -rf {} +
+git --git-dir="$REPO" archive "$BRANCH" "Manager Tools" \
+  | tar -x -C "$WEB_ROOT" --strip-components=1 --exclude='Manager Tools/nginx.conf'
+
+chown -R 1000:1000 "$WEB_ROOT" 2>/dev/null || true
+```
+
+Rollback to a previous web root with the server backup, e.g. `tar -xzf /tmp/manager-web-backup-20261130.tar.gz` from `/`.
 
 ## Template (`default_gallery`)
 

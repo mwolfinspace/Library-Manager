@@ -11,6 +11,7 @@ Manager Tools/tauri-dist/
 *.exe
 *.7z
 *.zip
+!Manager Tools/default_gallery.zip
 *.tar.gz
 
 # Backup / conflict files
