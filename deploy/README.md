@@ -8,6 +8,7 @@ The hosted static site is served from `/mnt/data/www/manager` by the `manager-we
 Only the `Manager Tools/` subtree is published. The post-receive hook runs:
 
 ```bash
+find /data/www/manager -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 git --git-dir=/data/git/repositories/xedryk/library-manager.git archive main "Manager Tools" \
   | tar -x -C /data/www/manager --strip-components=1
 ```

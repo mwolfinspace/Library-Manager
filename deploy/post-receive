@@ -9,6 +9,9 @@ BRANCH="${MANAGER_DEPLOY_BRANCH:-main}"
 git config --global --add safe.directory "$REPO" 2>/dev/null || true
 mkdir -p "$WEB_ROOT"
 
+# Start from a clean tree so ignored/removed artifacts cannot linger.
+find "$WEB_ROOT" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
 git --git-dir="$REPO" archive "$BRANCH" "Manager Tools" \
   | tar -x -C "$WEB_ROOT" --strip-components=1
 
