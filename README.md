@@ -11,7 +11,8 @@ This repository contains the **hosted web version** of Xedryk Library Manager / 
 ## Structure
 
 - `Manager Tools/` — the web app to deploy.
-  - `index.html` — site portal with Data Manager, Demo Sample, Patreon Storage, and Voting options.
+  - `index.html` — site portal with Data Manager, Demo Sample, Patreon Storage, Admin Panel, and Voting options.
+  - `admin/index.html` — redirect from `/admin` to the hosted Patreon admin dashboard.
   - `Data_Manager.html` — main manager UI.
   - `Setting_Manager.html` — settings manager UI.
   - `demo/` — restored demo gallery used by the portal's Demo Sample option.

@@ -460,6 +460,9 @@
             <button class="sci-fi-btn" onclick="handleClick('patreon')">
                 <span>PATREON STORAGE</span>
             </button>
+            <button class="sci-fi-btn" onclick="handleClick('admin')">
+                <span>ADMIN PANEL</span>
+            </button>
             <button class="sci-fi-btn" onclick="handleClick('voting')">
                 <span>PATREON VOTING</span>
             </button>
@@ -756,6 +759,8 @@
                 window.location.href = 'Data_Manager.html';
             } else if (target === 'patreon') {
                 window.location.href = '/patreon/';
+            } else if (target === 'admin') {
+                window.location.href = '/admin';
             } else if (target === 'voting') {
                 window.location.href = '/result/voting';
             }
