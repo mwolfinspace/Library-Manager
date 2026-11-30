@@ -1,35 +1,801 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=Data_Manager.html" />
-  <title>Xedryk's Lab System - Data Manager</title>
-  <link rel="icon" href="favicon.png" />
-  <style>
-    :root { color-scheme: dark; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #080b10;
-      color: #d7e3ee;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      text-align: center;
-    }
-    main { padding: 2rem; }
-    h1 { margin: 0 0 0.5rem; font-size: 1.5rem; }
-    p { margin: 0 0 1.25rem; opacity: 0.75; }
-    a { color: #3ef0c1; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xedryk OS // Rubber Laboratory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <style>
+        /* =========================================
+           THEME VARIABLES (Auto-Adaptive)
+           ========================================= */
+        :root {
+            --bg-primary: #050a10;
+            --bg-secondary: #0f1720;
+            --text-primary: #00ffcc;
+            --text-secondary: #a0aec0;
+            --accent: #00ffcc;
+            --glow-color: rgba(0, 255, 204, 0.6);
+            --border-color: rgba(0, 255, 204, 0.3);
+            --btn-bg: rgba(0, 255, 204, 0.1);
+            --scanline-color: rgba(0, 255, 204, 0.05);
+            --danger: #ff003c;
+            --danger-glow: rgba(255, 0, 60, 0.5);
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-primary: #e0e5ec;
+                --bg-secondary: #f0f5fa;
+                --text-primary: #005566;
+                --text-secondary: #4a5568;
+                --accent: #0088aa;
+                --glow-color: rgba(0, 136, 170, 0.3);
+                --border-color: rgba(0, 136, 170, 0.4);
+                --btn-bg: rgba(255, 255, 255, 0.8);
+                --scanline-color: rgba(0, 0, 0, 0.02);
+                --danger: #cc0033;
+                --danger-glow: rgba(204, 0, 51, 0.3);
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            cursor: crosshair;
+        }
+
+        /* =========================================
+           DYNAMIC BACKGROUND & CRT
+           ========================================= */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9998;
+            pointer-events: none;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, var(--scanline-color) 50%),
+                        linear-gradient(90deg, var(--scanline-color), rgba(255,0,0,0.02), var(--scanline-color));
+            background-size: 100% 4px, 6px 100%;
+            box-shadow: inset 0 0 200px rgba(0,0,0,0.8);
+        }
+
+        /* =========================================
+           SYSTEM BARS (Top IP & Bottom Clock)
+           ========================================= */
+        .sys-bar {
+            position: fixed;
+            left: 0; right: 0;
+            padding: 8px 20px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        #top-bar { top: 0; border-bottom: 1px solid var(--border-color); }
+        #bottom-bar { bottom: 0; border-top: 1px solid var(--border-color); border-bottom: none; }
+
+        .sys-bar span.label { color: var(--accent); margin-right: 5px; }
+        .sys-bar div { display: flex; align-items: center; gap: 15px; }
+
+        /* =========================================
+           ACCESS PROMPT & BOOT SEQUENCE
+           ========================================= */
+        #access-prompt {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.5s ease;
+        }
+        #access-prompt h2 { font-family: 'Orbitron', sans-serif; letter-spacing: 4px; margin-bottom: 20px; text-transform: uppercase; font-size: 1.2rem; }
+        #access-prompt button {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        #access-prompt button:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+
+        #boot-sequence {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background: var(--bg-primary);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s;
+        }
+        #boot-sequence.active { visibility: visible; opacity: 1; }
+
+        .glitch-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            position: relative;
+            color: var(--text-primary);
+            text-shadow: 0 0 15px var(--glow-color);
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 3s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 30px, 0); }
+            20% { clip: rect(40px, 9999px, 20px, 0); }
+            40% { clip: rect(70px, 9999px, 80px, 0); }
+            60% { clip: rect(20px, 9999px, 90px, 0); }
+            80% { clip: rect(90px, 9999px, 10px, 0); }
+            100% { clip: rect(50px, 9999px, 50px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(20px, 9999px, 60px, 0); }
+            40% { clip: rect(80px, 9999px, 10px, 0); }
+            60% { clip: rect(30px, 9999px, 90px, 0); }
+            80% { clip: rect(60px, 9999px, 40px, 0); }
+            100% { clip: rect(10px, 9999px, 80px, 0); }
+        }
+
+        .progress-container {
+            width: 50vw;
+            margin-top: 40px;
+            border: 1px solid var(--border-color);
+            padding: 4px;
+            border-radius: 2px;
+            background: var(--bg-secondary);
+        }
+        .progress-bar {
+            height: 20px;
+            width: 0%;
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--glow-color);
+            transition: width 0.1s linear;
+        }
+        .boot-log {
+            margin-top: 20px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            height: 100px;
+            text-align: center;
+        }
+
+        /* =========================================
+           BOOT UP FX & MAIN UI
+           ========================================= */
+        #boot-up-fx {
+            position: fixed;
+            inset: 0;
+            z-index: 9997;
+            background: var(--bg-primary);
+            pointer-events: none;
+            opacity: 0;
+        }
+        #boot-up-fx.power-on {
+            animation: power-on 4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        @keyframes power-on {
+            0% { transform: scale(1, 0.005); opacity: 1; }
+            30% { transform: scale(1, 1); opacity: 1; }
+            40% { transform: scale(1, 0.005); opacity: 1; }
+            50% { transform: scale(1, 1); opacity: 1; }
+            60% { transform: scale(1, 0.002); opacity: 1; }
+            70% { transform: scale(1, 1); opacity: 1; }
+            85% { transform: scale(1, 1); filter: brightness(3); opacity: 0.6; }
+            100% { transform: scale(1, 1); opacity: 0; filter: brightness(1); }
+        }
+
+        #main-app {
+            position: fixed;
+            top: 35px; bottom: 35px; left: 0; right: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            padding: 20px;
+        }
+        #main-app.active { visibility: visible; opacity: 1; transition: opacity 1s ease; }
+
+        .latex-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 6vw;
+            font-weight: 900;
+            margin-bottom: 8vh;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            color: transparent;
+            background: linear-gradient(135deg, #fff 0%, var(--text-primary) 40%, var(--text-secondary) 60%, var(--text-primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0px 4px 10px rgba(0,0,0,0.8), 0px 1px 1px rgba(255,255,255,0.3);
+            filter: drop-shadow(0 0 5px var(--glow-color));
+            animation: rubber-flex 4s ease-in-out infinite;
+        }
+        @keyframes rubber-flex {
+            0%, 100% { transform: skewY(0deg) scaleY(1); }
+            50% { transform: skewY(-1deg) scaleY(1.02); }
+        }
+
+        .button-group { display: flex; gap: 4vw; flex-wrap: wrap; justify-content: center; }
+
+        .sci-fi-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 20px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            min-width: 300px;
+            text-align: center;
+        }
+        .sci-fi-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, var(--glow-color), transparent);
+            transition: 0.5s;
+        }
+        .sci-fi-btn:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+            box-shadow: 0 0 30px var(--glow-color);
+            transform: translateY(-2px);
+        }
+        .sci-fi-btn:hover::before { left: 100%; }
+        .sci-fi-btn span { position: relative; z-index: 2; }
+
+        /* =========================================
+           SCI-FI MODAL (Security Prompt)
+           ========================================= */
+        #security-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        #security-modal.active { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 50px var(--glow-color);
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+            position: relative;
+        }
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+        .modal-body {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        .modal-input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .modal-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+        .modal-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 30px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .modal-btn:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+            text-shadow: none;
+        }
+        .modal-btn-cancel {
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        .modal-btn-cancel:hover {
+            background: var(--text-secondary);
+            color: var(--bg-primary);
+        }
+
+        .denied-flash {
+            position: fixed;
+            inset: 0;
+            background: var(--danger);
+            z-index: 10002;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .denied-flash.active {
+            animation: deny 1.5s forwards;
+        }
+        @keyframes deny {
+            0% { opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .latex-text { font-size: 10vw; }
+            .sci-fi-btn { min-width: 80vw; padding: 15px 20px; font-size: 1rem; }
+            .sys-bar { font-size: 0.65rem; padding: 5px 10px; }
+        }
+    </style>
 </head>
 <body>
-  <main>
-    <h1>Xedryk's Lab System</h1>
-    <p>Opening Data Manager...</p>
-    <a href="Data_Manager.html">Open Data Manager</a>
-  </main>
-  <script>location.replace('Data_Manager.html');</script>
+
+    <!-- Top IP Bar -->
+    <div class="sys-bar" id="top-bar">
+        <div><span class="label">NETWORK:</span> XEDRYK_SYSTEM_MAINFRAME</div>
+        <div><span class="label">USER IP:</span> <span id="user-ip">FETCHING...</span></div>
+    </div>
+
+    <!-- Dynamic Background -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="crt-overlay"></div>
+
+    <!-- 1. Audio Unlock Prompt -->
+    <div id="access-prompt">
+        <h2>Xedryk OS Idle</h2>
+        <button id="start-btn">Initialize Boot Sequence</button>
+    </div>
+
+    <!-- 2. Boot Sequence -->
+    <div id="boot-sequence">
+        <div class="glitch-text" data-text="XEDRYK OS BOOT">XEDRYK OS BOOT</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="boot-log" id="boot-log"></div>
+    </div>
+
+    <!-- 3. Boot Up FX -->
+    <div id="boot-up-fx"></div>
+
+    <!-- 4. Main Application UI -->
+    <div id="main-app">
+        <h1 class="latex-text">XEDRYK RUBBER LABORATORY</h1>
+        <div class="button-group">
+            <button class="sci-fi-btn" onclick="handleClick('demo')">
+                <span>DEMO SAMPLE</span>
+            </button>
+            <button class="sci-fi-btn" onclick="handleClick('data_manager')">
+                <span>DATA MANAGER</span>
+            </button>
+            <button class="sci-fi-btn" onclick="handleClick('patreon')">
+                <span>PATREON STORAGE</span>
+            </button>
+            <button class="sci-fi-btn" onclick="handleClick('voting')">
+                <span>PATREON VOTING</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 5. Security Modal -->
+    <div id="security-modal">
+        <div class="modal-content">
+            <div class="modal-title">SECURITY PROTOCOL // AGE VERIFICATION</div>
+            <div class="modal-body">
+                System requires authorization to access Demo Samples.<br><br>
+                <span style="color: var(--accent); font-weight: bold; font-size: 1.3rem; text-shadow: 0 0 8px var(--glow-color);">Are you 18+?</span><br>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">(Type your response and submit)</span>
+            </div>
+            <input type="text" id="age-input" class="modal-input" placeholder="ENTER RESPONSE..." autocomplete="off">
+            <button class="modal-btn" onclick="checkAge()">SUBMIT CREDENTIALS</button>
+            <button class="modal-btn modal-btn-cancel" onclick="securityModal.classList.remove('active')">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Denied Flash Effect -->
+    <div class="denied-flash" id="denied-flash"></div>
+
+    <!-- Bottom Time/Timezone Bar -->
+    <div class="sys-bar" id="bottom-bar">
+        <div><span class="label">TIMEZONE:</span> <span id="user-tz">DETECTING...</span></div>
+        <div><span class="label">SYS TIME:</span> <span id="user-time">00:00:00</span></div>
+    </div>
+
+    <script>
+        // =========================================
+        // ELEMENTS & STATE
+        // =========================================
+        const accessPrompt = document.getElementById('access-prompt');
+        const startBtn = document.getElementById('start-btn');
+        const bootSequence = document.getElementById('boot-sequence');
+        const progressBar = document.getElementById('progress-bar');
+        const bootLog = document.getElementById('boot-log');
+        const bootUpFx = document.getElementById('boot-up-fx');
+        const mainApp = document.getElementById('main-app');
+        const securityModal = document.getElementById('security-modal');
+        const ageInput = document.getElementById('age-input');
+        const deniedFlash = document.getElementById('denied-flash');
+
+        let audioCtx = null;
+
+        const bootDirectMode = new URLSearchParams(window.location.search).get('direct') === '1';
+        const cameFromVotingResults = document.referrer.includes('/result/voting');
+        if (bootDirectMode || cameFromVotingResults) {
+            accessPrompt.style.display = 'none';
+            bootSequence.style.display = 'none';
+            bootUpFx.style.display = 'none';
+            mainApp.classList.add('active');
+        }
+
+        // =========================================
+        // SYSTEM BARS LOGIC (IP & TIME)
+        // =========================================
+        async function fetchIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                document.getElementById('user-ip').textContent = data.ip;
+            } catch (e) {
+                document.getElementById('user-ip').textContent = "SECURE_LOCAL_LOOPBACK";
+            }
+        }
+        fetchIP();
+
+        function updateClock() {
+            const now = new Date();
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+
+            document.getElementById('user-tz').textContent = tz;
+            document.getElementById('user-time').textContent = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // =========================================
+        // SYNTHESIZED SFX
+        // =========================================
+        function initAudio() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(55, audioCtx.currentTime);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(200, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 1);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            return { osc, gain };
+        }
+
+        function playGlitchSfx() {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(800 + Math.random() * 400, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        function playPowerOnSfx() {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.8);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        function playDeniedSfx() {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 1.5);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        // =========================================
+        // BOOT SEQUENCE LOGIC
+        // =========================================
+        startBtn.addEventListener('click', () => {
+            const audio = initAudio();
+            accessPrompt.style.opacity = '0';
+            setTimeout(() => accessPrompt.style.display = 'none', 500);
+
+            bootSequence.classList.add('active');
+
+            const logs = [
+                "> INITIALIZING XEDRYK OS KERNEL...",
+                "> MOUNTING /dev/rubber_core",
+                "> LOADING LATEX RENDER ENGINE...",
+                "> CALIBRATING NEURAL NETWORKS...",
+                "> SYSTEM CHECK COMPLETE."
+            ];
+
+            let progress = 0;
+            let logIndex = 0;
+
+            const bootInterval = setInterval(() => {
+                progress += 2;
+                progressBar.style.width = progress + '%';
+
+                if (progress % 20 === 0 && logIndex < logs.length) {
+                    bootLog.innerHTML = logs[logIndex];
+                    if (logIndex === 2) playGlitchSfx();
+                    logIndex++;
+                }
+
+                if (progress >= 100) {
+                    clearInterval(bootInterval);
+                    bootLog.innerHTML = "> LAUNCHING UI...";
+                    setTimeout(() => startBootUpFx(audio), 300);
+                }
+            }, 100);
+        });
+
+        function startBootUpFx(audio) {
+            bootSequence.style.opacity = '0';
+            setTimeout(() => bootSequence.style.display = 'none', 500);
+
+            bootUpFx.classList.add('power-on');
+            playPowerOnSfx();
+
+            setTimeout(() => mainApp.classList.add('active'), 1500);
+
+            setTimeout(() => {
+                if (audio && audio.gain) {
+                    audio.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+                    audio.osc.stop(audioCtx.currentTime + 1.1);
+                }
+            }, 4000);
+        }
+
+        // =========================================
+        // DYNAMIC CANVAS BACKGROUND
+        // =========================================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const particles = [];
+        const particleCount = 80;
+
+        function getThemeColors() {
+            const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            return isDark ? ['rgba(0, 255, 204, 0.5)', 'rgba(0, 200, 255, 0.3)'] : ['rgba(0, 136, 170, 0.4)', 'rgba(0, 50, 100, 0.2)'];
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                const themeColors = getThemeColors();
+                ctx.fillStyle = themeColors[0];
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles.length = 0;
+            for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        }
+        initParticles();
+
+        function animateBackground() {
+            ctx.clearRect(0, 0, width, height);
+            const themeColors = getThemeColors();
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = themeColors[1];
+                        ctx.globalAlpha = 1 - dist / 120;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+                ctx.globalAlpha = 1;
+            }
+            requestAnimationFrame(animateBackground);
+        }
+        animateBackground();
+
+        // =========================================
+        // BUTTON HANDLER & MODAL LOGIC
+        // =========================================
+        function handleClick(target) {
+            playGlitchSfx();
+            if (target === 'demo') {
+                securityModal.classList.add('active');
+                setTimeout(() => ageInput.focus(), 100);
+            } else if (target === 'data_manager') {
+                window.location.href = 'Data_Manager.html';
+            } else if (target === 'patreon') {
+                window.location.href = '/patreon/';
+            } else if (target === 'voting') {
+                window.location.href = '/result/voting';
+            }
+        }
+
+        function checkAge() {
+            const response = ageInput.value.trim().toLowerCase();
+            const accepted = ['y', 'yes', 'ye', 'yeah', 'yup', 'yeas', 'ok', 'allow', 'accept', 'apply', 'affirm', 'affirmative', 'agree', 'true', '1', '18', '18+'];
+            const denied = ['n', 'no', 'nope', 'x', 'not', 'false', '0', 'deny', 'reject', 'cancel', 'underage', 'minor'];
+
+            if (accepted.includes(response)) {
+                playPowerOnSfx();
+                securityModal.classList.remove('active');
+                window.location.href = 'demo/homepage.html';
+            } else if (denied.includes(response)) {
+                playDeniedSfx();
+                securityModal.style.opacity = '0';
+                deniedFlash.classList.add('active');
+
+                setTimeout(() => {
+                    window.close();
+                    document.body.innerHTML = '<div style="position:fixed;inset:0;background:black;color:red;display:flex;justify-content:center;align-items:center;font-family:monospace;font-size:2rem;text-align:center;">CONNECTION TERMINATED<br>ACCESS DENIED</div>';
+                }, 1500);
+            } else {
+                playGlitchSfx();
+                ageInput.style.border = '1px solid var(--danger)';
+                ageInput.value = '';
+                ageInput.placeholder = 'INVALID RESPONSE. TRY AGAIN.';
+                setTimeout(() => {
+                    ageInput.style.border = '1px solid var(--border-color)';
+                    ageInput.placeholder = 'ENTER RESPONSE...';
+                }, 2000);
+            }
+        }
+
+        ageInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkAge();
+            }
+        });
+    </script>
 </body>
 </html>

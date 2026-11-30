@@ -32,6 +32,12 @@ database/catalog.backup.*.json
 story/
 media-scr/
 
+# Restored portal demo content is intentionally versioned.
+!Manager Tools/demo/story/
+!Manager Tools/demo/story/**
+!Manager Tools/demo/media-scr/
+!Manager Tools/demo/media-scr/**
+
 # IDE / OS
 .vscode/
 .idea/

@@ -11,8 +11,10 @@ This repository contains the **hosted web version** of Xedryk Library Manager / 
 ## Structure
 
 - `Manager Tools/` — the web app to deploy.
+  - `index.html` — site portal with Data Manager, Demo Sample, Patreon Storage, and Voting options.
   - `Data_Manager.html` — main manager UI.
   - `Setting_Manager.html` — settings manager UI.
+  - `demo/` — restored demo gallery used by the portal's Demo Sample option.
   - `js/` — app assets, including `platform_adapter.js` (browser-native File System Access seam).
   - `css/`, `icons/` — app assets.
   - `default_gallery/` — **template core** used as the base for new gallery libraries (replaced with the new engine).
