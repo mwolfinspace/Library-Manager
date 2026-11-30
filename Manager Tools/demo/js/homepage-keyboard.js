@@ -18,6 +18,7 @@ window.KeyboardNavigation = {
     '.filter-btn[data-filter="bookmarks"]',
     '.filter-btn[data-filter="gif"]',
     '.filter-btn[data-filter="video"]',
+    '.filter-btn[data-filter="audio"]',
     '.layout-btn[data-layout="grid"]',
     '.layout-btn[data-layout="list"]',
     '.layout-btn[data-layout="compact"]',
@@ -109,16 +110,6 @@ window.KeyboardNavigation = {
   },
 
   handleKeydown(event) {
-    // The viewer overlay handles its own keys inside its iframe; ignore
-    // gallery shortcuts while it is open.
-    if (
-      window.ViewerOverlay &&
-      typeof window.ViewerOverlay.isOpen === "function" &&
-      window.ViewerOverlay.isOpen()
-    ) {
-      return;
-    }
-
     // Let settings panel handle its own keyboard navigation when open
     if (settingsPanel && !settingsPanel.hidden) {
       if (event.key === 'Escape' && !KeybindManager.bindingTarget) {
@@ -373,19 +364,21 @@ window.KeyboardNavigation = {
 
   activateSort(sortName) {
     activeSort = sortName;
-    if (sortName === 'title') {
-      titleSortDirection = titleSortDirection === 'asc' ? 'desc' : 'asc';
+    if (sortName === 'title' || sortName === 'priority') {
+      sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
-      titleSortDirection = 'asc';
+      sortDirection = 'asc';
     }
+    titleSortDirection = sortDirection;
     sortButtons.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.sort === activeSort);
-      if (btn.dataset.sort === 'title' && activeSort === 'title') {
-        btn.textContent = titleSortDirection === 'asc' ? 'Title A-Z' : 'Title Z-A';
-      } else if (btn.dataset.sort === 'title') {
-        btn.textContent = 'Title';
+      if (btn.dataset.sort === 'title') {
+        btn.textContent = activeSort === 'title' ? (sortDirection === 'asc' ? 'Title A-Z' : 'Title Z-A') : 'Title';
+      } else if (btn.dataset.sort === 'priority') {
+        btn.textContent = activeSort === 'priority' ? (sortDirection === 'asc' ? 'Priority ↓' : 'Priority ↑') : 'Priority';
       }
     });
+    saveFilterState();
     render();
     const labels = { 'default': 'Default', 'title': 'By Title', 'recent': 'Recent', 'priority': 'Priority' };
     this.showModeIndicator(`📊 ${labels[sortName]}`);

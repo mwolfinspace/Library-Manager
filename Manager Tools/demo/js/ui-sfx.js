@@ -5,9 +5,11 @@
   const HOVER_COOLDOWN_MS = 70;
   const TYPE_COOLDOWN_MS = 45;
   const SHORTCUT_COOLDOWN_MS = 70;
+  const IDLE_SUSPEND_DELAY_MS = 5000;
 
   let audioCtx = null;
   let masterGain = null;
+  let suspendTimer = null;
   let lastHoverAt = 0;
   let lastTypeAt = 0;
   let lastShortcutAt = 0;
@@ -37,6 +39,29 @@
     }
   }
 
+  function scheduleIdleSuspend() {
+    if (suspendTimer) {
+      window.clearTimeout(suspendTimer);
+    }
+    suspendTimer = window.setTimeout(() => {
+      suspendTimer = null;
+      if (audioCtx && audioCtx.state === "running") {
+        audioCtx.suspend().catch(() => {});
+      }
+    }, IDLE_SUSPEND_DELAY_MS);
+  }
+
+  function wake() {
+    if (!audioCtx) {
+      return null;
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    scheduleIdleSuspend();
+    return audioCtx;
+  }
+
   function ensureAudio() {
     if (!readEnabled()) {
       return null;
@@ -51,10 +76,7 @@
       masterGain.gain.value = readVolume();
       masterGain.connect(audioCtx.destination);
     }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
+    return wake();
   }
 
   function playTone(frequency, duration, type, gainValue, slideTo, delay = 0) {
@@ -301,10 +323,23 @@
         syncToggle(document.getElementById("ui-sfx-enabled"));
       }
     });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (suspendTimer) {
+          window.clearTimeout(suspendTimer);
+          suspendTimer = null;
+        }
+        if (audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend().catch(() => {});
+        }
+      }
+    });
   }
 
   window.XedrykUiSfx = {
     isEnabled: readEnabled,
+    wake,
     setEnabled(enabled) {
       writeEnabled(Boolean(enabled));
       syncToggle(document.getElementById("ui-sfx-enabled"));
