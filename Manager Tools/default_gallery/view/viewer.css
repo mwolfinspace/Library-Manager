@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --ink: #e8f1ff;
   --muted: rgba(232, 241, 255, 0.7);
   --bg: #03050b;
@@ -7,7 +7,7 @@
   --accent: #62f7ff;
   --accent-2: #8dff7b;
   --shadow: rgba(2, 6, 12, 0.55);
-  --grid: rgba(98, 247, 255, 0.1);
+  --grid: rgba(98, 247, 255, 0.02) !important;
   --code: rgba(98, 247, 200, 0.28);
   --button-bg: rgba(10, 16, 28, 0.9);
   --button-border: rgba(98, 247, 255, 0.32);
@@ -28,7 +28,7 @@ body[data-theme="light"] {
   --accent: #0aa6c7;
   --accent-2: #3b5bff;
   --shadow: rgba(12, 22, 38, 0.18);
-  --grid: rgba(10, 166, 199, 0.14);
+  --grid: rgba(10, 166, 199, 0.025) !important;
   --code: rgba(10, 166, 199, 0.2);
   --button-bg: rgba(255, 255, 255, 0.92);
   --button-border: rgba(11, 18, 32, 0.22);
@@ -56,8 +56,8 @@ body {
   font-family: var(--font-family-main, "ShareTechMono", "Share Tech Mono", Consolas, monospace), var(--emoji-font-stack, sans-serif);
   color: var(--ink);
   background:
-    radial-gradient(circle at top left, rgba(98, 247, 255, 0.1), transparent 40%),
-    radial-gradient(circle at top right, rgba(141, 255, 123, 0.1), transparent 42%),
+    radial-gradient(circle at top left, rgba(98, 247, 255, 0.025), transparent 40%),
+    radial-gradient(circle at top right, rgba(141, 255, 123, 0.025), transparent 42%),
     linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
 }
 
@@ -265,7 +265,7 @@ body.blackout-active .code-line {
   justify-self: center;
   border-radius: 18px;
   border: 1px solid var(--button-border);
-  background: radial-gradient(circle at 30% 30%, rgba(98, 247, 255, 0.2), rgba(10, 16, 28, 0.9));
+  background: radial-gradient(circle at 30% 30%, rgba(98, 247, 255, 0.06), rgba(10, 16, 28, 0.9));
   background-size: cover;
   background-position: center;
   display: flex;
@@ -463,7 +463,7 @@ body.blackout-active .code-line {
   max-height: 170px;
   overflow-y: auto;
   border-radius: 10px;
-  background: rgba(98, 247, 255, 0.06);
+  background: rgba(98, 247, 255, 0.025);
   border: 1px solid var(--button-border);
   display: grid;
   gap: 4px;
