@@ -2054,13 +2054,9 @@
                 return;
             }
             try {
-                state.rootHandle = recentHandle;
-                clearLibraryPreviewCaches();
-                releaseAllMediaUrls();
-                await ensureStructure();
-                await loadLibrary();
-                await updateFonts();
-                showToast('Recent library opened.', 'success');
+                await activateLibraryHandle(recentHandle, {
+                    successMessage: auto ? '' : 'Recent library opened.',
+                });
             } catch (error) {
                 if (!auto) showToast('Could not open the recent library.', 'error');
             }
@@ -2443,7 +2439,7 @@
                 externalCoverMedia.previewPending = false;
             }
             if (clearLibraryCache) {
-                clearLibraryPreviewAssetUrls();
+                clearLibraryPreviewCaches();
             }
         }
 
@@ -3793,6 +3789,32 @@
             applyImageCardHeightSetting();
         }
 
+        async function activateLibraryHandle(nextHandle, { successMessage = '' } = {}) {
+            if (!nextHandle) return;
+            const switching = state.rootHandle && state.rootHandle !== nextHandle;
+            if (switching) {
+                resetForm();
+                state.stories = [];
+                state.currentLibraryUrl = '';
+                selectedStoryIds.clear();
+                renderStoryList();
+                renderImageManager();
+                refreshLibraryStats();
+            }
+
+            state.rootHandle = nextHandle;
+            await ensureDecryptRootHandle({ interactive: true });
+            clearLibraryPreviewCaches();
+            releaseAllMediaUrls();
+            await ensureStructure();
+            await saveRecentFolder(state.rootHandle);
+            await loadLibrary();
+            await updateFonts();
+            if (successMessage) {
+                showToast(successMessage, 'success');
+            }
+        }
+
         async function pickLibraryFolder() {
             if (!supportsFileSystemAccess()) {
                 setStatus('Your browser does not support the File System Access API. Use Chrome or Edge.');
@@ -3800,28 +3822,21 @@
             }
 
             try {
-                if (!state.rootHandle) {
-                    const recentHandle = await loadRecentHandle();
-                    const pickerOptions = recentHandle
-                        ? { startIn: recentHandle }
-                        : {};
-                    try {
-                        state.rootHandle = await window.showDirectoryPicker(pickerOptions);
-                    } catch (error) {
-                        if (!recentHandle || error?.name === 'AbortError') {
-                            throw error;
-                        }
-                        state.rootHandle = await window.showDirectoryPicker();
+                const recentHandle = !state.rootHandle ? await loadRecentHandle() : state.rootHandle;
+                const pickerOptions = recentHandle
+                    ? { startIn: recentHandle }
+                    : {};
+                let nextHandle;
+                try {
+                    nextHandle = await window.showDirectoryPicker(pickerOptions);
+                } catch (error) {
+                    if (!recentHandle || error?.name === 'AbortError') {
+                        throw error;
                     }
+                    nextHandle = await window.showDirectoryPicker();
                 }
 
-                await ensureDecryptRootHandle({ interactive: true });
-                clearLibraryPreviewCaches();
-                releaseAllMediaUrls();
-                await ensureStructure();
-
-                await saveRecentFolder(state.rootHandle);
-                await loadLibrary();
+                await activateLibraryHandle(nextHandle);
             } catch (error) {
                 setStatus('Folder selection cancelled.');
             }
@@ -4065,6 +4080,17 @@
                 if (!normalized.toLowerCase().startsWith('media-scr/')) {
                     push(`media-scr/${fileName}`);
                 }
+
+                const dot = fileName.lastIndexOf('.');
+                const stem = dot > 0 ? fileName.slice(0, dot) : fileName;
+                const ext = dot > 0 ? fileName.slice(dot).toLowerCase() : '';
+                if (stem) {
+                    const altExts = ['.webp', '.avif', '.jpg', '.jpeg', '.png', '.gif', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a'];
+                    altExts.forEach(altExt => {
+                        if (!altExt || altExt === ext) return;
+                        push(`media-scr/${stem}${altExt}`);
+                    });
+                }
             }
 
             return candidates;
@@ -4130,26 +4156,42 @@
                 return libraryFileLookupCache.get(cacheKey) || '';
             }
 
+            const targetDot = targetName.lastIndexOf('.');
+            const targetStem = targetDot > 0 ? targetName.slice(0, targetDot) : targetName;
+            const targetExt = targetDot > 0 ? targetName.slice(targetDot) : '';
+
             const queue = [{ handle: state.rootHandle, path: '', depth: 0 }];
             let fallbackMatch = '';
+            let stemMatch = '';
 
             while (queue.length > 0) {
                 const current = queue.shift();
                 let preferredMatch = '';
+                let preferredStemMatch = '';
 
                 for await (const [name, handle] of current.handle.entries()) {
                     if (handle.kind === 'file') {
-                        if (name.toLowerCase() !== targetName) {
+                        const lowerName = name.toLowerCase();
+                        const candidatePath = current.path ? `${current.path}/${name}` : name;
+                        const parentDir = current.path.split('/').pop().toLowerCase();
+                        const inPreferred = normalizedPreferred.includes(parentDir);
+
+                        if (lowerName === targetName) {
+                            if (!fallbackMatch) fallbackMatch = candidatePath;
+                            if (inPreferred) {
+                                preferredMatch = candidatePath;
+                                break;
+                            }
                             continue;
                         }
-                        const candidatePath = current.path ? `${current.path}/${name}` : name;
-                        if (!fallbackMatch) {
-                            fallbackMatch = candidatePath;
-                        }
-                        const parentDir = current.path.split('/').pop().toLowerCase();
-                        if (normalizedPreferred.includes(parentDir)) {
-                            preferredMatch = candidatePath;
-                            break;
+
+                        if (targetExt) {
+                            const dot = lowerName.lastIndexOf('.');
+                            const stem = dot > 0 ? lowerName.slice(0, dot) : lowerName;
+                            if (stem === targetStem) {
+                                if (!stemMatch) stemMatch = candidatePath;
+                                if (inPreferred && !preferredStemMatch) preferredStemMatch = candidatePath;
+                            }
                         }
                     } else if (handle.kind === 'directory' && current.depth < maxDepth) {
                         const nextPath = current.path ? `${current.path}/${name}` : name;
@@ -4161,10 +4203,17 @@
                     libraryFileLookupCache.set(cacheKey, preferredMatch);
                     return preferredMatch;
                 }
+                if (preferredStemMatch && !stemMatch) {
+                    stemMatch = preferredStemMatch;
+                } else if (preferredStemMatch) {
+                    // Prefer stem match in preferred folder over non-preferred
+                    stemMatch = preferredStemMatch;
+                }
             }
 
-            libraryFileLookupCache.set(cacheKey, fallbackMatch || '');
-            return fallbackMatch || '';
+            const resolved = fallbackMatch || stemMatch || '';
+            libraryFileLookupCache.set(cacheKey, resolved);
+            return resolved;
         }
 
         function cacheLibraryPreviewUrl(pathKeys, objectUrl) {
@@ -4246,6 +4295,17 @@
             if (!fileName) {
                 return '';
             }
+
+            // Only do a deep lookup when the path is a bare filename or clearly
+            // lives under media-scr. This avoids cross-library collisions where a
+            // stale catalog points at media-scr/foo.avif but the active library
+            // contains a same-named file elsewhere.
+            const lowerLookup = String(lookupPath).toLowerCase();
+            const looksLikeMediaPath = lowerLookup.startsWith('media-scr/') || lowerLookup === fileName.toLowerCase();
+            if (!looksLikeMediaPath) {
+                return '';
+            }
+
             const discoveredPath = await findLibraryFilePathByName(fileName, { preferredFolders: ['media-scr'] });
             if (!discoveredPath) {
                 return '';
