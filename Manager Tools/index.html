@@ -97,6 +97,15 @@
 
         .sys-bar span.label { color: var(--accent); margin-right: 5px; }
         .sys-bar div { display: flex; align-items: center; gap: 15px; }
+        .sys-bar .admin-entry { opacity: 0.35; }
+        .sys-bar .admin-entry a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+        .sys-bar .admin-entry:hover { opacity: 0.9; }
+        .sys-bar .admin-entry a:hover { color: var(--accent); }
 
         /* =========================================
            ACCESS PROMPT & BOOT SEQUENCE
@@ -460,9 +469,6 @@
             <button class="sci-fi-btn" onclick="handleClick('patreon')">
                 <span>PATREON STORAGE</span>
             </button>
-            <button class="sci-fi-btn" onclick="handleClick('admin')">
-                <span>ADMIN PANEL</span>
-            </button>
             <button class="sci-fi-btn" onclick="handleClick('voting')">
                 <span>PATREON VOTING</span>
             </button>
@@ -491,6 +497,7 @@
     <div class="sys-bar" id="bottom-bar">
         <div><span class="label">TIMEZONE:</span> <span id="user-tz">DETECTING...</span></div>
         <div><span class="label">SYS TIME:</span> <span id="user-time">00:00:00</span></div>
+        <div class="admin-entry"><a href="/admin" title="Admin">ADMIN</a></div>
     </div>
 
     <script>
@@ -759,8 +766,6 @@
                 window.location.href = 'Data_Manager.html';
             } else if (target === 'patreon') {
                 window.location.href = '/patreon/';
-            } else if (target === 'admin') {
-                window.location.href = '/admin';
             } else if (target === 'voting') {
                 window.location.href = '/result/voting';
             }
